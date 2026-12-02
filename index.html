@@ -16,8 +16,8 @@
       <!-- new connection - from baekjunjoo's dotpuzzle -->
       <h2>Connect to DotPad:</h2>
       <div class="connect-options">
-        <button type="button" class="connect-btn" onclick="connectDotPad()" type="button" aria-label="Connect via Bluetooth, wireless BLE">Bluetooth</button>
-        <button type="button" class="connect-btn" onclick="connectDotPad()" type="button" aria-label="Connect via USB cable, wired">USB</button>
+        <button type="button" class="connect-btn" id="BleButton" type="button" aria-label="Connect via Bluetooth, wireless BLE">Bluetooth</button>
+        <button type="button" class="connect-btn" id="USBButton" type="button" aria-label="Connect via USB cable, wired">USB</button>
       </div>
     </div>
   </body>
@@ -27,16 +27,15 @@
     import { sendTextToDevice, truncateMessage } from './touchout-code/messageDisplay.js';
     import { sendGraphicToDevice, graphicsDimensions } from './touchout-code/graphicsDisplay.js';
     import { drawLinePixels } from './touchout-code/rasterizer.js';
-    
 
     const sdk = new DotPadSDK();
     const scanner = new DotPadScanner();
     const device = null;
     
-    async function connectDotPad() {
+    async function bleConnectDotPad() {
       const bleDevice = await scanner.startBleScan();
       if (!bleDevice) return null;
-      device = sdk.connectBleDevice(bleDevice);
+      return sdk.connectBleDevice(bleDevice);
     }
 
     function disconnectDotPad(device) {
@@ -74,5 +73,21 @@
       },
       onDisconnected: () => { /* ... */ }
     });
+
+    const blebutton = document.getElementById("BleButton");
+
+    blebutton.addEventListener('click', async () => {
+      blebutton.disabled = true;
+      
+      try {
+        const device = await bleConnectDotPad();
+      } catch(error){
+        console.error('Request failed: ', error);
+      } finally {
+        blebutton.disabled = false;
+      }
+    });
+
+
   </script>
 </html>
