@@ -23,7 +23,10 @@
   </body>
 
   <script type="module"> //heavily borrowed from touchout-org
-    import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes } from './DotPadSDK-3.0.1.js';
+    import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes } from './DotPadSDK-3.0.0.js';
+    import { sendTextToDevice, truncateMessage } from './touchout-code/messageDisplay.js';
+    import { sendGraphicToDevice, graphicsDimensions } from './touchout-code/graphicsDisplay.js';
+    import { drawLinePixels } from './touchout-code/rasterizer.js';
     
 
     const sdk = new DotPadSDK();
@@ -58,11 +61,7 @@
         }
       );
     }
-  </script>
-  <script> //heavily borrowed from touchout-org
-    import { sendTextToDevice, truncateMessage } from './touchout-code/messageDisplay.js';
-    import { sendGraphicToDevice, graphicsDimensions } from './touchout-code/graphicsDisplay.js';
-    import { drawLinePixels } from './touchout-code/rasterizer.js';
+  
 
     watchDotPad(sdk, DataCodes, {
       onConnected: (device) => {
