@@ -31,12 +31,12 @@
 
     const sdk = new DotPadSDK();
     const scanner = new DotPadScanner();
-    const device = await connectDotPad();
+    const device = null;
     
     async function connectDotPad() {
       const bleDevice = await scanner.startBleScan();
       if (!bleDevice) return null;
-      return sdk.connectBleDevice(bleDevice);
+      device = sdk.connectBleDevice(bleDevice);
     }
 
     function disconnectDotPad(device) {
