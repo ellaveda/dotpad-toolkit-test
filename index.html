@@ -38,6 +38,12 @@
       return sdk.connectBleDevice(bleDevice);
     }
 
+    async function usbConnectDotPad() {
+      const usbDevice = await scanner.startUsbScan();
+      if (!usbDevice) return null;
+      return sdk.connectUsbDevice(usbDevice);
+    }
+
     function disconnectDotPad(device) {
       if (device) sdk.disconnect(device);
     }
@@ -85,6 +91,20 @@
         console.error('Request failed: ', error);
       } finally {
         blebutton.disabled = false;
+      }
+    });
+
+    const usbbutton = document.getElementById("USBButton");
+
+    usbbutton.addEventListener('click', async () => {
+      usbbutton.disabled = true;
+      
+      try {
+        const device = await usbConnectDotPad();
+      } catch(error){
+        console.error('Request failed: ', error);
+      } finally {
+        usbbutton.disabled = false;
       }
     });
 
