@@ -22,42 +22,27 @@
     </div>
   </body>
 
-
   <script type="module"> //heavily borrowed from touchout-org
     import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes } from './vendor/web-sdk-3.0.1/DotPadSDK-3.0.1.js';
     import { connectDotPad, disconnectDotPad, watchDotPad } from './device/connection.js';
     import { sendTextToDevice, truncateMessage } from './device/messageDisplay.js';
     import { sendGraphicToDevice, graphicsDimensions } from './device/graphicsDisplay.js';
     import { drawLinePixels } from './graphics/rasterizer.js';
-    
+
     const sdk = new DotPadSDK();
     const scanner = new DotPadScanner();
-    
-    watchDotPad(sdk, DataCodes, {
-      onConnected: (device) => {
-        sendTextToDevice(sdk, DisplayMode, device, 'Connected');
-        
-        const { displayW, displayH } = graphicsDimensions(device);
-        const pixels = new Uint8Array(displayW * displayH);
-        drawLinePixels(pixels, displayW, displayH, 0, 0, displayW - 1, displayH - 1);
-        sendGraphicToDevice(sdk, DisplayMode, device, pixels);
-      },
-      onDisconnected: () => { /* ... */ }
-    });
-    
-    //const device = await connectDotPad();
 
     export async function connectDotPad() {
       const bleDevice = await scanner.startBleScan();
       if (!bleDevice) return null;
       return sdk.connectBleDevice(bleDevice);
     }
-    
+
     export function disconnectDotPad(device) {
       if (device) sdk.disconnect(device);
     }
-    
-    export function watchDotPad(DataCodes, { onConnected, onDisconnected, onConnectFailed, onKey, onKeyDown, onKeyUp } = {}) {
+
+    export function watchDotPad(sdk, DataCodes, { onConnected, onDisconnected, onConnectFailed, onKey, onKeyDown, onKeyUp } = {}) {
       sdk.setCallBack(
         (device, dataCode) => {
           if (dataCode === DataCodes.Connected) onConnected && onConnected(device);
@@ -75,5 +60,20 @@
         }
       );
     }
-    </script>
+  </script>
+  <script> //heavily borrowed from touchout-org
+    watchDotPad(sdk, DataCodes, {
+      onConnected: (device) => {
+        sendTextToDevice(sdk, DisplayMode, device, 'Connected');
+
+        const { displayW, displayH } = graphicsDimensions(device);
+        const pixels = new Uint8Array(displayW * displayH);
+        drawLinePixels(pixels, displayW, displayH, 0, 0, displayW - 1, displayH - 1);
+        sendGraphicToDevice(sdk, DisplayMode, device, pixels);
+      },
+      onDisconnected: () => { /* ... */ }
+    });
+
+    const device = await connectDotPad();
+  </script>
 </html>
