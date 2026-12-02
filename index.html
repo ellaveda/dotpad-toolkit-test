@@ -31,7 +31,8 @@
 
     const sdk = new DotPadSDK();
     const scanner = new DotPadScanner();
-
+    const device = await connectDotPad();
+    
     export async function connectDotPad() {
       const bleDevice = await scanner.startBleScan();
       if (!bleDevice) return null;
@@ -73,7 +74,5 @@
       },
       onDisconnected: () => { /* ... */ }
     });
-
-    const device = await connectDotPad();
   </script>
 </html>
