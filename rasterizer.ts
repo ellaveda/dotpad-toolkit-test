@@ -2,11 +2,11 @@
  * Converted touchout's 'rasterizer.js' to typescript
  */
 
-export function setGridPixel(pixels: Array<number>, w: number, h: number, x: number, y: number): void{
+export function setGridPixel(pixels: Uint8Array<ArrayBuffer>, w: number, h: number, x: number, y: number): void{
     if(x >= 0 && x < w && y >= 0 && y < h) pixels[y * w + x] = 1;
 }
 
-export function drawLinePixels(pixels: Array<number>, w: number, h: number, x0: number, y0: number, x1: number, y1: number): void{
+export function drawLinePixels(pixels: Uint8Array<ArrayBuffer>, w: number, h: number, x0: number, y0: number, x1: number, y1: number): void{
     x0 = Math.round(x0);
     y0 = Math.round(y0);
     x1 = Math.round(x1);
@@ -25,7 +25,7 @@ export function drawLinePixels(pixels: Array<number>, w: number, h: number, x0: 
     }
 }
 
-export function drawFilledCircle(pixels: Array<number>, w: number, h: number, cx: number, cy: number, r: number): void{
+export function drawFilledCircle(pixels: Uint8Array<ArrayBuffer>, w: number, h: number, cx: number, cy: number, r: number): void{
     cx = Math.round(cx); cy = Math.round(cy);
     for (let dy = -r; dy <= r; dy++){
         for (let dx = -r; dx <= r; dx++){
@@ -36,7 +36,7 @@ export function drawFilledCircle(pixels: Array<number>, w: number, h: number, cx
     }
 }
 
-export function drawCursorRing(pixels: Array<number>, w: number, h: number, cx: number, cy: number): void{
+export function drawCursorRing(pixels: Uint8Array<ArrayBuffer>, w: number, h: number, cx: number, cy: number): void{
     cx = Math.round(cx);
     cy = Math.round(cy);
     const offsets = [
