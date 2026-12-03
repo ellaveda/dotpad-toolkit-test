@@ -22,7 +22,7 @@
     </div>
   </body>
 
-  <script type="module"> //heavily borrowed from touchout-org
+  <script type="module"> //adapted from touchout-org, cada11y, baekjunjoo's dotpuzzle, and the dotpad sdk sample code 
     import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes } from './DotPadSDK-3.0.0.js';
     import { sendTextToDevice, truncateMessage } from './touchout-code/messageDisplay.js';
     import { sendGraphicToDevice, graphicsDimensions } from './touchout-code/graphicsDisplay.js';
@@ -32,22 +32,60 @@
     const scanner = new DotPadScanner();
     const device = null;
     
+    /**
+     * Bluetooth Connection
+    */
     async function bleConnectDotPad() {
-      const bleDevice = await scanner.startBleScan();
-      if (!bleDevice) return null;
-      return sdk.connectBleDevice(bleDevice);
+     const bleDevice = await scanner.startBleScan();
+     if (!bleDevice) return null;
+     return sdk.connectBleDevice(bleDevice);
     }
+    
+    const blebutton = document.getElementById("BleButton");
+ 
+    blebutton.addEventListener('click', async () => {
+      blebutton.disabled = true;
+      try {
+        const device = await bleConnectDotPad();
+      } catch(error){
+        console.error('Request failed: ', error);
+      } finally {
+        blebutton.disabled = false;
+      }
+    });
 
+    /**
+     * USB Connection
+    */
     async function usbConnectDotPad() {
       const usbDevice = await scanner.startUsbScan();
       if (!usbDevice) return null;
       return sdk.connectUsbDevice(usbDevice);
     }
 
+    const usbbutton = document.getElementById("USBButton");
+ 
+    usbbutton.addEventListener('click', async () => {
+      usbbutton.disabled = true;
+      try {
+        const device = await usbConnectDotPad();
+      } catch(error){
+        console.error('Request failed: ', error);
+      } finally {
+        usbbutton.disabled = false;
+      }
+    });
+
+    /**
+     * Disconnection
+    */
     function disconnectDotPad(device) {
       if (device) sdk.disconnect(device);
     }
 
+    /**
+     * Keypress Manager
+    */
     function watchDotPad(sdk, DataCodes, { onConnected, onDisconnected, onConnectFailed, onKey, onKeyDown, onKeyUp } = {}) {
       sdk.setCallBack(
         (device, dataCode) => {
@@ -66,7 +104,6 @@
         }
       );
     }
-  
 
     watchDotPad(sdk, DataCodes, {
       onConnected: (device) => {
@@ -79,35 +116,6 @@
       },
       onDisconnected: () => { /* ... */ }
     });
-
-    const blebutton = document.getElementById("BleButton");
-
-    blebutton.addEventListener('click', async () => {
-      blebutton.disabled = true;
-      
-      try {
-        const device = await bleConnectDotPad();
-      } catch(error){
-        console.error('Request failed: ', error);
-      } finally {
-        blebutton.disabled = false;
-      }
-    });
-
-    const usbbutton = document.getElementById("USBButton");
-
-    usbbutton.addEventListener('click', async () => {
-      usbbutton.disabled = true;
-      
-      try {
-        const device = await usbConnectDotPad();
-      } catch(error){
-        console.error('Request failed: ', error);
-      } finally {
-        usbbutton.disabled = false;
-      }
-    });
-
-
+    
   </script>
 </html>
