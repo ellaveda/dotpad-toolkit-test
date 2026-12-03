@@ -1,5 +1,5 @@
 /**
- * Converted touchout-code's 'graphicsDisplay.js' to typescript
+ * Converted touchout's 'graphicsDisplay.js' to typescript
  */
 import { packPixelsToHex } from './touchout-code/packPixelsToHex.js';
 
