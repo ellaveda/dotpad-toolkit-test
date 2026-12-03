@@ -10,7 +10,7 @@ export function graphicsDimensions(device: any): {displayW: number, displayH: nu
     };
 }
 
-export function sendGraphicToDeivce(sdk: any, DisplayMode: any, device: any, pixels: any): void{ //not sure what type pixels is, the rest should be objects but that prompted errors
+export function sendGraphicToDeivce(sdk: any, DisplayMode: any, device: any, pixels: Array<number>): void{ //not sure what type pixels is, the rest should be objects but that prompted errors
     const numCols = device.numberCellColumns;
     const numRows = device.numberCellRows;
     const {displayW, displayH} = graphicsDimensions(device);
