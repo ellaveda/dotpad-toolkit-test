@@ -51,7 +51,10 @@
         console.error('Request failed: ', error);
       } finally {
         blebutton.disabled = false;
+        console.log(typeof sdk);
+        console.log(typeof DisplayMode);
         console.log(typeof device);
+        console.log(typeof pixels);
       }
     });
 
