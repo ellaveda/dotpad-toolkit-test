@@ -24,7 +24,7 @@
     "allowImportingTsExtensions": true,
     "allowJs": true,
     "noEmit": true,
-    "moduleResolution": "bundler",
+    "moduleResolution": "nodenext",
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
