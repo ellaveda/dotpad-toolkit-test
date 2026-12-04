@@ -9,7 +9,10 @@ export function packPixelsToHex(pixels: Uint8Array<ArrayBuffer>, displayW: numbe
         const bit = y % 4;
         for (let x = 0; x < displayW; x++) {
             if (pixels[y * displayW + x]) {
-                nibbles[(x^1) + band * displayW] |= (1 << bit);
+                var nibblehere = nibbles[(x^1) + band * displayW]; // added workaround for possible undef map key
+                if (nibblehere) {
+                    nibbles[(x^1) + band * (displayW)] = (nibblehere |= (1 << bit));
+                }
             }
         }
     }

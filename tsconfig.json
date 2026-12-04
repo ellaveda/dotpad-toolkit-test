@@ -20,6 +20,11 @@
     "declaration": true,
     "declarationMap": true,
 
+    //solving import error when ts --> js
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "noEmit": true,
+
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -35,10 +40,19 @@
     // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
-    "verbatimModuleSyntax": true,
+    "verbatimModuleSyntax": false,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-  }
+  },
+
+  "files":[
+    "connection.ts",
+    "graphics.ts",
+    "messages.ts",
+    "nabcc.ts",
+    "packPixelsToHex.ts",
+    "rasterizer.ts"
+  ]
 }

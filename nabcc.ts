@@ -13,7 +13,11 @@ export const NABCC = new Uint8Array([
 
 export function charToNabcc(char: any): number{
     const code = char.charCodeAt(0);
-    return (code >= 0x20 && code <= 0x7E) ? NABCC[code - 0x20] : 0x00;
+    const nabhere = NABCC[code - 0x20];
+    if(nabhere){
+        return (code >= 0x20 && code <= 0x7E) ? nabhere : 0x00;
+    }
+    return 0x00;
 }
 
 let reverseMap: any = null;
@@ -21,11 +25,11 @@ export function byte6ToChar(byte6: any): any{
     if(!reverseMap){
         reverseMap = {};
         for (let ascii = 0x20; ascii <= 0x7E; ascii++){
-            const b = NABCC[ascii - 0x20];
+            const b = NABCC[ascii - 0x20] as number;
             if (b < 0x40 && !(b in reverseMap)) reverseMap[b] = String.fromCharCode(ascii);
         }
         for (let ascii = 0x61; ascii <= 0x7A; ascii++){
-            reverseMap[NABCC[ascii - 0x20]] = String.fromCharCode(ascii);
+            reverseMap[NABCC[ascii - 0x20] as number] = String.fromCharCode(ascii);
         }
     }
     return reverseMap[byte6] || null;

@@ -45,7 +45,9 @@ export function drawCursorRing(pixels: Uint8Array<ArrayBuffer>, w: number, h: nu
         [-1, 1], [2, 1],
         [0, 2], [1, 2]
     ];
-    for (const [dx, dy] of offsets){
+    for (var [dx, dy] of offsets ){
+        dx = dx as number; //added to remove potential undefinedness
+        dy = dy as number;
         setGridPixel(pixels, w, h, cx + dx, cy + dy);
     }
 }
