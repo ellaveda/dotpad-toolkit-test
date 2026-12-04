@@ -2,7 +2,7 @@
  * Converted touchout's 'messageDisplay.js' to typescript
  */
 
-import {charToNabcc} from './nabcc.ts';
+import {charToNabcc} from './nabcc';
 
 export function truncateMessage(text: string, maxLen: number): string{
     if(text.length <= maxLen) return text;

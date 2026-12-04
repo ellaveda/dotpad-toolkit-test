@@ -1,8 +1,8 @@
 //adapted from touchout-org, cada11y, baekjunjoo's dotpuzzle, and the dotpad sdk sample code
 import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes } from './DotPadSDK-3.0.0.js';
-import { sendTextToDevice, truncateMessage } from './messages.ts';
-import { sendGraphicToDevice, graphicsDimensions } from './graphics.ts';
-import { drawLinePixels } from './rasterizer.ts';
+import { sendTextToDevice, truncateMessage } from './messages';
+import { sendGraphicToDevice, graphicsDimensions } from './graphics';
+import { drawLinePixels } from './rasterizer';
 //import type {EmptyObject} from './emptyObject.ts'; <- used for troubleshotting empty function object
 
 const sdk = new DotPadSDK();

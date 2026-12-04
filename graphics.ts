@@ -1,7 +1,7 @@
 /**
  * Converted touchout's 'graphicsDisplay.js' to typescript
  */
-import { packPixelsToHex } from './packPixelsToHex.ts';
+import { packPixelsToHex } from './packPixelsToHex';
 
 export function graphicsDimensions(device: any): {displayW: number, displayH: number}{ //made device any type to avoid error message
     return {
