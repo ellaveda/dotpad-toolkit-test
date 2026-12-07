@@ -7,7 +7,7 @@ import { drawLinePixels } from './rasterizer.js';
 
 const sdk = new DotPadSDK();
 const scanner = new DotPadScanner();
-const device = null;
+const device = null; // fix this to be editable
 
 /**
  * Bluetooth Connection
@@ -20,10 +20,10 @@ async function bleConnectDotPad() {
 
 const blebutton = document.getElementById("BleButton") as HTMLButtonElement;
 
-blebutton.addEventListener('click', async () => {
+blebutton.addEventListener('click', async () => { //maybe change to onload
     blebutton.disabled = true;
     try {
-    const device = await bleConnectDotPad();
+    device = await bleConnectDotPad(); // TODO: Fix
     } catch(error){
     console.error('Request failed: ', error);
     } finally {
