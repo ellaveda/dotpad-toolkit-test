@@ -1,5 +1,5 @@
 //adapted from touchout-org, cada11y, baekjunjoo's dotpuzzle, and the dotpad sdk sample code
-import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes } from './DotPadSDK-3.0.0.js';
+import { DotPadSDK, DotPadScanner, DisplayMode, DataCodes, DotDevice } from './DotPadSDK-3.0.0.js';
 import { sendTextToDevice, truncateMessage } from './messages.js';
 import { sendGraphicToDevice, graphicsDimensions } from './graphics.js';
 import { drawLinePixels } from './rasterizer.js';
@@ -7,7 +7,7 @@ import { drawLinePixels } from './rasterizer.js';
 
 const sdk = new DotPadSDK();
 const scanner = new DotPadScanner();
-const device = null; // fix this to be editable
+var device: DotDevice | null; // fix this to be editable
 
 /**
  * Bluetooth Connection
@@ -45,7 +45,7 @@ const usbbutton = document.getElementById("USBButton") as HTMLButtonElement;
 usbbutton.addEventListener('click', async () => {
     usbbutton.disabled = true;
     try {
-    const device = await usbConnectDotPad();
+    device = await usbConnectDotPad();
     } catch(error){
     console.error('Request failed: ', error);
     } finally {

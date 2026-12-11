@@ -18,4 +18,5 @@ export function sendGraphicToDevice(sdk: any, DisplayMode: any, device: any, pix
     const zeros = '00'.repeat(numCols*numRows);
     sdk.displayGraphicData(zeros, device, DisplayMode.GraphicMode);
     sdk.displayGraphicData(hex, device, DisplayMode.GraphicMode);
+    //TODO -- INSERT TEST PRINT HERE
 }
