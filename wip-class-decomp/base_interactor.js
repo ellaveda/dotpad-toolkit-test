@@ -1,5 +1,5 @@
 //base_interactor implementation heavily based on subarctic
-class base_interactor {
+class old_base_interactor {
     Base_interactor(){
         //TODO: add constructors
     }
