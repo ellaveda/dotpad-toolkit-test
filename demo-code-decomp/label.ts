@@ -27,7 +27,7 @@ class label extends oneline_text_display{
 
     calculate_size():void{
         if(!this._autosize) return;
-        set_intrinsic_h(this._metric.getAscent() + this._above_spacing + this._below_spacing); //TODO: implement intrinsic h method
+        this.set_intrinsic_h(this._metric.getAscent() + this._above_spacing + this._below_spacing); //TODO: implement intrinsic h method
     }
 
     protected _autosize:boolean=true;
@@ -39,7 +39,7 @@ class label extends oneline_text_display{
         }
         this._autosize = a;
         if (a==true){ //TODO: implement size methods
-            d = natural_size();
+            d = this.natural_size();
             set_h(this.d.height);
             set_w(this.d.width);
         }
@@ -50,16 +50,13 @@ class label extends oneline_text_display{
     constructor();
     constructor(s: string);
     constructor(s: string, width: number); //also a version w/ font specification, but excluded
-    constructor(x:number, y:number, s: string);
-    constructor(x?:number, y?:number, s?: string, width?:number, _opaque?: boolean, _above_spacing?: number, _below_spacing?: number){ // not sure this is all necessary
-        super(); //TODO - super(x,y,s)?
-        this._x = x ?? 0;
-        this._y = y ?? 0; 
+    constructor(s: string, x:number, y:number); //reordered parameters to put string first
+    constructor(s?: string, x?:number, y?:number, width?:number, _opaque?: boolean, _above_spacing?: number, _below_spacing?: number){ // not sure this is all necessary
+        super(s ?? '', x??0, y??0, width??10);
         this._opaque = _opaque ?? false;
         this._above_spacing = _above_spacing ?? 3;
         this._below_spacing = _below_spacing ?? 3;
-        //TODO - if x,y,s -- set_boxed(false)
-        //TODO - if string width -- super (0,0,width, s, style_mangaer.default_font(), true) and set_boxed(false)
+        this.set_boxed(false);
     }
 
     protected draw_self_local(d: drawable){ //TODO: implement "drawable" type
@@ -69,14 +66,14 @@ class label extends oneline_text_display{
         }
 
         if(this._autosize){
-            d.drawString(text(), _h_spacing, this._above_spacing+_metric.getAscent()); //TODO: implement variables in base interactor
+            d.drawString(this.text(), this._h_spacing, this._above_spacing+_metric.getAscent()); //TODO: implement variables in base interactor
         } else { //TODO: confirm logic and implement _metric
-            x = (w()-_metric.stringWidth(text()))/2;
+            x = (w()-_metric.stringWidth(this.text()))/2;
             y = (h()-(_metric.getHeight() - _metric.getLeading()))/2;
-            d.drawString(text(), x, y + _metric.getAscent);
+            d.drawString(this.text(), x, y + _metric.getAscent);
         }
 
-        if (boxed()){ //TODO: implement boxed()
+        if (this.boxed()){
             d.drawRect(0,0,w()-1,h()-1);
         }
     }
@@ -84,7 +81,7 @@ class label extends oneline_text_display{
     set_text(t:string):void{
         super.set_text(t); //implement set_text()
         if(this._autosize){
-            set_w(_metric.stringWidth(text()) + 2*_h_spacing); //TODO: change to dotpad constraints
+            set_w(_metric.stringWidth(this.text()) + 2*this._h_spacing); //TODO: change to dotpad constraints
         }
 
         this.damage_self();
@@ -99,8 +96,8 @@ class label extends oneline_text_display{
     }
 
     natural_size(): Dimension{
-        var height:number = (_metric.getHeight()-_metric.getLeading()) + (2*_v_spacing);
-        var width:number = (_metric.stringWidth(text()))+(2*_h_spacing);
+        var height:number = (_metric.getHeight()-_metric.getLeading()) + (2*this._v_spacing);
+        var width:number = (_metric.stringWidth(this.text()))+(2*this._h_spacing);
         return new Dimension(width,height);
     }
 
@@ -111,7 +108,5 @@ class label extends oneline_text_display{
             set_h(h); //TODO: implement normal set_h
         }
     }
-
-    
 
 }
