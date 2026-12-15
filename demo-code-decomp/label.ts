@@ -31,7 +31,7 @@ class label extends oneline_text_display implements Dimension{
 
     calculate_size():void{
         if(!this._autosize) return;
-        this.set_intrinsic_h(this._metric.getAscent() + this._above_spacing + this._below_spacing); //TODO: implement intrinsic h method
+        this.set_intrinsic_h(this._metric.getAscent() + this._above_spacing + this._below_spacing);
     }
 
     protected _autosize:boolean=true;
@@ -70,8 +70,8 @@ class label extends oneline_text_display implements Dimension{
         }
 
         if(this._autosize){
-            d.drawString(this.text(), this._h_spacing, this._above_spacing+this._metric.getAscent()); //TODO: implement variables in base interactor
-        } else { //TODO: confirm logic and implement _metric
+            d.drawString(this.text(), this._h_spacing, this._above_spacing+this._metric.getAscent());
+        } else { //TODO: confirm logic
             x = (w()-this._metric.getStringWidth(this.text()))/2;
             y = (h()-(this._metric.getHeight() - this._metric.getLeading()))/2;
             d.drawString(this.text(), x, y + this._metric.getAscent());
@@ -83,7 +83,7 @@ class label extends oneline_text_display implements Dimension{
     }
 
     set_text(t:string):void{
-        super.set_text(t); //implement set_text()
+        super.set_text(t); 
         if(this._autosize){
             set_w(this._metric.getStringWidth(this.text()) + 2*this._h_spacing); //TODO: change to dotpad constraints
         }
