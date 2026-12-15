@@ -70,7 +70,7 @@ class label extends oneline_text_display implements Dimension{
         }
 
         if(this._autosize){
-            d.drawString(this.text(), this._h_spacing, this._above_spacing+_metric.getAscent()); //TODO: implement variables in base interactor
+            d.drawString(this.text(), this._h_spacing, this._above_spacing+this._metric.getAscent()); //TODO: implement variables in base interactor
         } else { //TODO: confirm logic and implement _metric
             x = (w()-this._metric.getStringWidth(this.text()))/2;
             y = (h()-(this._metric.getHeight() - this._metric.getLeading()))/2;
