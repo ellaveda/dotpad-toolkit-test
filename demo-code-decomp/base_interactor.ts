@@ -4,12 +4,8 @@ class base_interactor{
 
     }
 
-    damage_self(): void{
-        //TODO: implement damage_self
-        
-    }
-
-    damage_self(originator: interactor, user_info: Object, top_left: Point, sz: Dimension){
+    damage_self():void;
+    damage_self(originator?: interactor, user_info?: Object, top_left?: Point, sz?: Dimension):void{
         parent_tl: Point;
         p: interactor;
 

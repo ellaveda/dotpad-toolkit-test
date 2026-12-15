@@ -7,7 +7,7 @@ class oneline_text_display extends base_interactor{
     v_spacing():number{return this._v_spacing;}
     set_v_spacing(n: number):void{
         this._v_spacing = n;
-        set_intrinsic_h(_metric.getHeight()-_metric.getLeading()+(2*this._v_spacing));
+        set_intrinsic_h(this._metric.getHeight()-this._metric.getLeading()+(2*this._v_spacing));
         
         this.damage_self();
     }
@@ -16,10 +16,10 @@ class oneline_text_display extends base_interactor{
     h_spacing():number{return this._h_spacing;}
     set_h_spacing(n:number){
         this._h_spacing = n;
-        set_w(_metric.stringWidth(this.text()) + 2*this._h_spacing);
+        set_w(this._metric.getStringWidth(this.text()) + 2*this._h_spacing);
     }
 
-    protected FontMetrics = _metric; //TODO: can all mentions of _metric be ignored if we're constraining text to be 3x2
+    protected _metric:FontMetrics = new FontMetrics; //TODO: can all mentions of _metric be ignored if we're constraining text to be 3x2
 
     //skipped font and color
 
@@ -48,7 +48,7 @@ class oneline_text_display extends base_interactor{
             pos = this.text().length;
         }
 
-        var pixel_pos:number = _metric.stringWidth(this.text().substring(0,pos)); //TODO - really think this will just be Braille cell math and doesn't need a metric
+        var pixel_pos:number = this._metric.getStringWidth(this.text().substring(0,pos)); //TODO - really think this will just be Braille cell math and doesn't need a metric
 
         if(this._x_adjust + pixel_pos < this._h_spacing){
             this._x_adjust = - pixel_pos; //unclear if it's negative pixel pos or smth else?
@@ -151,7 +151,7 @@ class oneline_text_display extends base_interactor{
         this.set_text(init_str);
         this.set_boxed(boxed ?? true);
         this.set_selection(oneline_text_display.NO_SELECTION, oneline_text_display.NO_SELECTION);
-        set_w(wv ?? (_metric.stringWidth(this.text())+2*this._h_spacing));
+        set_w(wv ?? (this._metric.getStringWidth(this.text())+2*this._h_spacing));
     }
 
     intrinsic_constraints():number{return H;}
@@ -199,17 +199,17 @@ class oneline_text_display extends base_interactor{
         }
 
         x_pos = this._h_spacing + this.x_adjust();
-        y_pos = this._v_spacing + _metric.getAscent();
+        y_pos = this._v_spacing + this._metric.getAscent();
         sel_pos = x_pos;
 
         if((front != null) && !(front === '')){
             d.drawString(front,x_pos, y_pos);
-            x_pos += _metric.stringWidth(front);
+            x_pos += this._metric.getStringWidth(front);
             sel_pos = x_pos;
         }
 
         if(((selection != null)&&!(selection === '')) && this.have_focus){
-            wid = _metric.stringWidth(selection);
+            wid = this._metric.getStringWidth(selection);
             d.fillRect(x_pos,this._v_spacing, wid, h()-2*this._v_spacing);
             d.drawString(selection, x_pos, y_pos);
 

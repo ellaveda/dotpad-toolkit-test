@@ -1,6 +1,10 @@
 //TODO add style manager, drawable, and dimension (don't need to add color or font to braille display?)
 
-class label extends oneline_text_display{
+class label extends oneline_text_display implements Dimension{
+
+    //for dimension interface
+    width:number = 0;
+    height: number = 0;
 
     protected _opaque: boolean = false; //TODO: is opaque important?
     opaque(): boolean {return this._opaque;}
@@ -33,15 +37,15 @@ class label extends oneline_text_display{
     protected _autosize:boolean=true;
     autosize():boolean{return this._autosize;}
     set_autosize(a: boolean){
-        var d: Dimension; //TODO: fix Dimension
+        var d: Dimension; 
         if (a==this._autosize){
             return;
         }
         this._autosize = a;
         if (a==true){ //TODO: implement size methods
             d = this.natural_size();
-            set_h(this.d.height);
-            set_w(this.d.width);
+            set_h(d.height);
+            set_w(d.width);
         }
     }
 
@@ -68,9 +72,9 @@ class label extends oneline_text_display{
         if(this._autosize){
             d.drawString(this.text(), this._h_spacing, this._above_spacing+_metric.getAscent()); //TODO: implement variables in base interactor
         } else { //TODO: confirm logic and implement _metric
-            x = (w()-_metric.stringWidth(this.text()))/2;
-            y = (h()-(_metric.getHeight() - _metric.getLeading()))/2;
-            d.drawString(this.text(), x, y + _metric.getAscent);
+            x = (w()-this._metric.getStringWidth(this.text()))/2;
+            y = (h()-(this._metric.getHeight() - this._metric.getLeading()))/2;
+            d.drawString(this.text(), x, y + this._metric.getAscent());
         }
 
         if (this.boxed()){
@@ -81,7 +85,7 @@ class label extends oneline_text_display{
     set_text(t:string):void{
         super.set_text(t); //implement set_text()
         if(this._autosize){
-            set_w(_metric.stringWidth(this.text()) + 2*this._h_spacing); //TODO: change to dotpad constraints
+            set_w(this._metric.getStringWidth(this.text()) + 2*this._h_spacing); //TODO: change to dotpad constraints
         }
 
         this.damage_self();
@@ -96,9 +100,10 @@ class label extends oneline_text_display{
     }
 
     natural_size(): Dimension{
-        var height:number = (_metric.getHeight()-_metric.getLeading()) + (2*this._v_spacing);
-        var width:number = (_metric.stringWidth(this.text()))+(2*this._h_spacing);
-        return new Dimension(width,height);
+        var height:number = (this._metric.getHeight()-this._metric.getLeading()) + (2*this._v_spacing);
+        var width:number = (this._metric.getStringWidth(this.text()))+(2*this._h_spacing);
+        var d:Dimension = {height: height, width: width};
+        return d;
     }
 
     set_intrinsic_h(h:number):void{
