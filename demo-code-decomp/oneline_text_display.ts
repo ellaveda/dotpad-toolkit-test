@@ -161,13 +161,12 @@ class oneline_text_display extends base_interactor{
         var front:string = ''; //TODO: check if "null" for this is important or if empty string is ok
         var selection:string = '';
         var back:string = ''; //TODO: see above
-        var cs:style = style_manager.current_style(); //TODO: implement style manager
-        var dvs:number = cs.drawable_vertical_space(); //TODO: implement drawable_vertical_space -- or just drawable in general
-        var dhs:number = cs.drawable_horizontal_space();
+        var dvs:number = drawable_vertical_space(); //TODO: implement drawable_vertical_space -- or just drawable in general
+        var dhs:number = drawable_horizontal_space();
         //skipped color pair
 
         if((this._v_spacing>=dvs)&&(this._h_spacing>=dhs)){
-            cs.drawable_prepare_rect(d,0,0,w(),h(),false,true);
+            drawable_prepare_rect(d,0,0,w(),h(),false,true); // was a style_object.drawable...
 
             d.fillRect(dhs,dvs,w()-(2*dhs),h()-(2*dvs)); //TODO: consider replacing with some type of clearing function? unsure if fill rect is important for Braille displays/hard copies
         } else {
