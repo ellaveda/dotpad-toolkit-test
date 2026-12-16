@@ -124,19 +124,280 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         }
     }
 
+    public set_x(v:number):void{
+        if((active_constraints()&X) != 0){ //TODO: implement functions
+            //throw an error
+        }
+        if(v != this._x){
+            this.set_raw_x(v);
+            this.mark_x_ood();
+        }
+    }
+
+    protected set_raw_y(v:number):void{
+        if(v != this._y){
+            this.damage_self();
+
+            this._y = v;
+
+            this.damage_self();
+        }
+    }
+
+    public set_y(v:number):void{
+        if((active_constraints()&Y)!=0){ //TODO: implement functions
+            //throw error
+        }
+        if (v!=this._y){
+            this.set_raw_y(v);
+            this.mark_y_ood();
+        }
+    }
+
+    public set_size(wv:number, hv:number):void{
+        this.set_w(wv);
+        this.set_h(hv);
+    }
+
+    protected set_intrinsic_size(wv:number, hv:number):void{
+        this.set_intrinsic_w(wv);
+        this.set_intrinsic_h(hv);
+    }
+
+    protected set_raw_w(v:number):void{
+        if( v!= this._w){
+            this.damage_self();
+
+            this._w = v;
+
+            this.damage_self ();
+        }
+    }
+
+    public set_w(v:number):void{
+        if((active_constraints() & W) != 0){
+            //throw an error
+        }
+
+        if(v!=this._w){
+            this.set_raw_w(v);
+            this.mark_w_ood();
+        }
+    }
+
+    protected set_intrinsic_w(wv:number):void{
+        if((W & intrinsic_constraints())==0){
+            //throw error
+        }
+
+        if(wv != this._w){
+            this.set_raw_w(wv);
+            this.mark_w_ood();
+        }
+    }
+
+    protected set_raw_h(v:number):void{
+        if(v!=this._h){
+            this.damage_self();
+
+            this._h = v;
+
+            this.damage_self;
+        }
+    }
+
+    public set_h(v:number):void{
+        if((active_constraints() & H) != 0){
+            //throw error
+        }
+        if (v != this._h){
+            this.set_raw_h(v);
+            this.mark_h_ood();
+        }
+    }
+
+    protected set_intrinsic_h(hv:number):void{
+        if((H & intrinsic_constraints()) == 0){
+            //throw error
+        }
+
+        if(hv != this._h){
+            this.set_raw_h(hv);
+            this.mark_h_ood();
+        }
+    }
+
+    public visible():boolean{ //TODO: implement eval and flag set
+        eval_visible();
+        return flag_is_set(IS_VISIBLE);
+    }
+
+    protected set_raw_visible(v:boolean):void{
+        if(v != flag_is_set(IS_VISIBLE)){
+            set_flag_bit(IS_VISIBLE, v);
+            this.damage_self();
+        }
+    }
+
+    public set_visible(v:boolean):void{
+        if((active_constraints() & VISIBLE) != 0){
+            //throw an error
+        }
+
+        if(v != flag_is_set(IS_VISIBLE)){
+            this.set_raw_visible(v);
+            mark_visible_ood();
+        }
+    }
+
+    public enabled():boolean{
+        eval_enabled();
+        return flag_is_set(IS_ENABLED);
+    }
+
+    protected set_raw_enabled(v:boolean):void{
+        if (v!=flag_is_set(IS_ENABLED)){
+            set_flag_bit(IS_ENABLED,v);
+            this.damage_self();
+        }
+    }
+
+    public set_enabled(v:boolean){
+        if((active_constraints() & EABLED) != 0){
+            //throw error
+        }
+        if(v != this.enabled()){
+            this.set_raw_enabled(v);
+            mark_enabled_ood();
+        }
+    }
+
+    public part_a():number{
+        return 0;
+        //in subclasses could be:
+        //eval_part_a();
+        //return this._part_a;
+    }
+
+    protected set_raw_part_a(v:number):void{
+        //in subclasses could be:
+        //if (v != this._part_a){
+        //  this._part_a = v;
+        //  damage_self();
+        //}
+    }
+
+    public set_part_a(v:number):void{
+        //in subclasses could be:
+        //if ((active_constraints() & PART_A) != 0){
+        //  //throw an error
+        //}
+        //if(v != this._part_a){
+        //  this.set_raw_part_a(v);
+        //  this.mark_part_a_ood();
+        //}
+    }
+
+    public part_b():number{
+        return 0;
+        //in subclasses could be:
+        //eval_part_b();
+        //return this._part_b;
+    }
+
+    protected set_raw_part_b(v:number):void{
+        //in subclasses could be:
+        //if (v != this._part_b){
+        //  this._part_b = v;
+        //  damage_self();
+        //}
+    }
+
+    public set_part_b(v:number):void{
+        //in subclasses could be:
+        //if ((active_constraints() & PART_B) != 0){
+        //  //throw an error
+        //}
+        //if(v != this._part_b){
+        //  this.set_raw_part_b(v);
+        //  this.mark_part_b_ood();
+        //}
+    }
+
+    public local_to_global(xv:number,yv:number):Point;
+    public local_to_global(local_pt:Point):Point;
+    public local_to_global(xv?:number,yv?:number,local_pt?:Point):Point{ //TODO: implement point and interactor
+        var result:Point = new Point(xv, yv) ?? new Point(local_pt.x,local_pt.y);
+
+        for(var i:interactor = this; i != null; i = i.parent()){
+            result = i.into_parent(result);
+        }
+
+        return result;
+    }
+
+    public global_to_local(xv:number,yv:number):Point;
+    public global_to_local(global_pt:Point):Point;
+    public global_to_local(xv?:number, yv?:number,global_pt?:Point):Point{
+        var p:interactor = this.parent();
+
+        if(p==null){
+            return new Point(xv,yv) ?? new Point(global_pt.x,global_pt.y);
+        } else {
+            return this.into_local(p.global_to_local(new Point(xv,yv)??new Point(global_pt.x,global_pt.y)));
+        }
+
+    }
+
+    public into_local(xv:number,yv:number):Point;
+    public into_local(parent_pt:Point):Point;
+    public into_local(xv?:number,yv?:number,parent_pt?:Point):Point{
+        var result:Point = new Point(xv,yv) ?? new Point(parent_pt.x,parent_pt.y);
+        result.x = this.x_into_local(result.x);
+        result.y = this.y_into_local(result.y);
+        return result;
+    }
+
+    public x_into_local(xv:number):number{
+        return xv - this.x();
+    }
+
+    public y_into_local(yv:number):number{
+        return yv - this.y();
+    }
+
+    public into_parent(xv:number,yv:number):Point;
+    public into_parent(local_pt:Point):Point;
+    public into_parent(xv?:number,yv?:number,local_pt?:Point):Point{
+        var result:Point = new Point(xv,yv) ?? new Point(local_pt.x,local_pt.y)
+        result.x = this.x_into_parent(result.x);
+        result.y = this.y_into_parent(result.y);
+        return result;
+    }
+
+    public x_into_parent(xv:number):number{
+        return xv + this.x();
+    }
+
+    public y_into_parent(yv:number):number{
+        return yv + this.y();
+    }
+
     
 
 
 
 
-    damage_self():void;
-    damage_self(originator?: interactor, user_info?: Object, top_left?: Point, sz?: Dimension):void{
-        parent_tl: Point;
-        p: interactor;
+
+
+    public damage_self():void;
+    public damage_self(originator?: interactor, user_info?: Object, top_left?: Point, sz?: Dimension):void{
+        var parent_tl: Point;
+        var p: interactor;
 
         set_flag_bit(DAMAGED);
 
-        p = parent();
+        p = this.parent();
         if(p != null){
             top_left.x = top_left.x + this._x;
             top_left.y = top_left.y + this._y;
@@ -144,7 +405,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         }
     }
 
-    damage_from_child(originator: interactor, user_info: Object, top_left: Point, sz: Dimension){
-        damage_self(originator, user_info, top_left, sz);
+    damage_from_child(originator: interactor, user_info: Object, top_left: Point, sz: Dimension):void{
+        this.damage_self(originator, user_info, top_left, sz);
     }
 }
