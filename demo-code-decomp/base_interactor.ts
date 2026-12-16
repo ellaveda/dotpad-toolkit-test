@@ -497,9 +497,153 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         }
     }
 
+    public add_child(chld:interactor):void{
+        if(chld == null) return;
+
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        if(this.fixed_children()){
+            //throw an error
+        }
+
+        if(chld.parent() != null){
+            chld.parent().remove_child(chld);
+        }
+
+        this._child_list.push(chld);
+        chld.set_child_index(this._child_list.length-1); //TODO: would it be better to find the exact index of the child just in case?
+
+        chld.set_parent(this);
+        chld.mark_reparented_ood();
+    }
+
+    public insert_child(at_indx:number, chld:interactor):void{
+        if(chld == null) return;
+
+        var a_child:interactor;
+
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        if(this.fixed_children()){
+            //throw an error
+        }
+
+        this._child_list.splice(at_indx, 0, chld); // confirm correctness
+
+        chld.set_parent(this);
+
+        for(var i:number = at_indx; i < this._child_list.length;i++){
+            a_child = this._child_list.at(i) as interactor;
+            if(a_child != null){
+                a_child.set_child_index(i);
+            }
+        }
+
+        chld.mark_reparented_ood();
+    }
+
+    public clear_child_list():void{
+        while(this.num_children() != 0){
+            this.remove_child_at(0);
+        }
+    }
+
+    public remove_child_at(at_indx:number):interactor{ //TODO: was remove_child -- update all calls accordingly
+        var chld:interactor;
+
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        if(at_indx < 0 || at_indx >= this._child_list.length){
+            return null;
+        }
+
+        var result:interactor = this._child_list.at(at_indx) as interactor;
+        
+        if(result != null){
+            result.damage_self();
+            result.mark_reparented_ood();
+        }
+
+        if(this.fixed_children()){
+            this._child_list[at_indx] = null; //TODO: confirm correctness
+        } else {
+            this._child_list.splice(at_indx,1);
+            for(var i:number = at_indx; i < this._child_list.length; i++){
+                chld = this._child_list.at(i) as interactor;
+                if(chld != null){
+                    chld.set_child_index(i);
+                }
+            }
+        }
+
+        if(result != null){
+            result.set_parent(null);
+        }
+
+        return result;
+    }
+
+    public remove_this_child(the_child:interactor):void{ //TODO: was remove_child -- update all calls accordingly
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        var indx:number = this.find_child(the_child);
+        if(indx >= 0){
+            this.remove_child_at(indx);
+        }
+    }
+
+    public find_child(the_child:interactor):number{
+        if(!this.supports_children()){
+            //throw an error
+        }
+        return this._child_list.indexOf(the_child);
+    }
+
+    public move_child_to_top(chld_indx):void{
+        var the_child:interactor, chld:interactor;
+
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        if(flag_is_set(FIXED_CHILDREN)){
+            //throw an error
+        }
+
+        if(chld_indx >= 0 && chld_indx < this._child_list.length-1){
+            this.damage_self();
+
+            the_child = this._child_list.at(chld_indx) as interactor;
+
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+
+            this._child_list.splice(chld_indx,1);
+            this._child_list.push(the_child);
+
+            for(var i:number = 0; i< this._child_list.length; i++){
+                chld = this._child_list.at(i) as interactor;
+                if(chld != null){
+                    chld.set_child_index(i);
+                }
+            }
+
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+        }
+    }
+
     
-
-
 
 
 
