@@ -383,6 +383,120 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         return yv + this.y();
     }
 
+    public parent():interactor{
+        return this._parent;
+    }
+
+    public set_parent(par:interactor):void{
+        if (par != this._parent){
+            this._parent = par;
+            this.damage_self();
+        }
+    }
+
+    public get_top_level():top_level{ //TODO: implement top level?
+        var parnt:interactor;
+
+        for(parnt = this; parnt.parent() != null; parnt = parnt.parent());
+
+        if (parnt instanceof top_level){
+            return parnt as top_level;
+        } else {
+            return null;
+        }
+    }
+
+    public get_awt_component():Component{
+        var top:top_level = this.get_top_level();
+        if (top != null){
+            return top.awt_parent();
+        } else {
+            return null;
+        }
+    }
+
+    public child_index():number{
+        return this._child_index;
+    }
+
+    public set_child_index(indx:number):void{
+        this._child_index = indx;
+    }
+
+    public prev_sibling():interactor{
+        if(this.parent() == null || this.child_index() == 0){
+            return null;
+        } else {
+            return this.parent().child(this.child_index()-1);
+        }
+    }
+
+    public next_sibling():interactor{
+        if(this.parent() == null || this.child_index() == this.parent().num_children()-1){
+            return null;
+        } else {
+            return this.parent().child(this.child_index()+1);
+        }
+    }
+
+    public supports_children():boolean{
+        return flag_is_set(SUPPORTS_CHILDREN);
+    }
+
+    public fixed_children():boolean{
+        return flag_is_set(FIXED_CHILDREN);
+    }
+
+    public num_children():number{
+        if(this.supports_children()){
+            return this._child_list.length; //TODO: confirm correctness (was .size())
+        } else {
+            return 0;
+        }
+    }
+
+    public child(i:number):interactor{
+        if(i < 0){
+            //throw an error
+        }
+
+        if(i < this.num_children()){
+            return this._child_list.at(i) as interactor; //TODO: confirm correctness
+        } else {
+            return null;
+        }
+    }
+
+    public set_child(at_indx:number, chld:interactor):void{ //TODO: confirm correctness of whole method
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        if(chld != null && chld.parent() != null){
+            chld.parent().remove_child(chld);
+        }
+
+        if(at_indx >= this._child_list.length && !this.fixed_children()){ 
+            this._child_list.length = at_indx+1; 
+        }
+
+        var replaced:interactor = this._child_list.at(at_indx);
+
+        if(replaced != null){
+            replaced.damage_self();
+            replaced.mark_reparented_ood();
+            replaced.set_parent(null);
+        }
+
+        this._child_list[at_indx] = chld;
+
+        if(chld != null){
+            chld.set_child_index(at_indx);
+            chld.set_parent(this);
+            chld.mark_reparented_ood();
+        }
+    }
+
     
 
 
