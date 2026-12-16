@@ -643,7 +643,272 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         }
     }
 
-    
+    public move_this_child_to_top(the_child:interactor):void{ //TODO: was named "move_child_to_top"
+        var indx:number = this.find_child(the_child);
+        if(indx >= 0){
+            this.move_child_to_top(indx);
+        }
+    }
+
+    public move_child_to_bottom(chld_indx:number):void{
+        var the_child:interactor,chld:interactor;
+        if(!this.supports_children()){
+            //throw an error
+        }
+        if(flag_is_set(FIXED_CHILDREN)){
+            //throw an error
+        }
+
+        if(chld_indx >0 && chld_indx < this._child_list.length){
+            this.damage_self();
+
+            the_child = this._child_list.at(chld_indx) as interactor;
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+
+            this._child_list.splice(chld_indx,1);
+            this._child_list.unshift(the_child);
+
+            for(var i:number = 0; i < this._child_list.length; i++){
+                chld = this._child_list.at(i);
+                if(chld != null){
+                    chld.set_child_index(i);
+                }
+            }
+
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+        }
+    }
+
+    public move_this_child_to_bottom(the_child:interactor):void{ //TODO: was named "move_child_to_bottom"
+        var indx:number = this.find_child(the_child);
+        if(indx >= 0){
+            this.move_child_to_bottom(indx);
+        }
+    }
+
+    public move_child_upward(chld_indx:number):void{
+        var the_child:interactor, chld:interactor;
+        if(!this.supports_children()){ //TODO: make this combo of errors it's own function
+            //throw an error
+        }
+        if(flag_is_set(FIXED_CHILDREN)){
+            //throw an error
+        }
+
+        if(chld_indx >=0 && chld_indx < this._child_list.length-1){
+            this.damage_self();
+
+            the_child = this._child_list.at(chld_indx) as interactor;
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+
+            this._child_list.splice(chld_indx,1); //TODO: confirm these two lines' correctness and see if they can be combined?
+            this._child_list.splice(chld_indx+1,0,the_child);
+
+            for(var i:number = 0; i < this._child_list.length; i++){
+                chld = this._child_list.at(i) as interactor;
+                if(chld != null){
+                    chld.set_child_index(i);
+                }
+            }
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+        }
+    }
+
+    public move_this_child_upward(the_child:interactor):void{ //TODO: name was "move_child_upward"
+        var indx:number = this.find_child(the_child);
+        if(indx > 0){
+            this.move_child_upward(indx);
+        }
+    }
+
+    public move_child_downward(chld_indx:number):void{
+        var the_child:interactor, chld:interactor;
+
+        if(!this.supports_children()){
+            //throw an error
+        }
+
+        if(this.fixed_children()){ //TODO: why do we sometimes call flag is set and sometimes call this
+            //throw an error
+        }
+
+        if(chld_indx > 0 && chld_indx < this._child_list.length){
+            this.damage_self();
+
+            the_child = this._child_list.at(chld_indx) as interactor;
+            if (the_child != null){
+                the_child.mark_reparented_ood();
+            }
+
+            this._child_list.splice(chld_indx,1);
+            this._child_list.splice(chld_indx-1,0,the_child);
+
+            for(var i:number = 0; i < this._child_list.length; i++){
+                chld = this._child_list.at(i) as interactor;
+                if(chld != null){
+                    chld.set_child_index(i);
+                }
+            }
+
+            if(the_child != null){
+                the_child.mark_reparented_ood();
+            }
+        }
+    }
+
+    public move_this_child_downward(the_child:interactor):void{ //TODO: name was "move_child_downward"
+        var indx:number = this.find_child(the_child);
+        if(indx>0) this.move_child_downward(indx);
+    }
+
+    public move_to_top():void{
+        if(this.parent() != null){
+            this.parent().move_this_child_to_top(this); //TODO: confirm correct "this"
+        }
+    }
+
+    public move_to_bottom():void{
+        if(this.parent() != null){
+            this.parent().move_this_child_to_bottom(this); //TODO: confirm correct "this"
+        }
+    }
+
+    public move_upward():void{
+        if(this.parent() != null){
+            this.parent().move_this_child_upward(this); //TODO: confirm correct "this"
+        }
+    }
+
+    public move_downward():void{
+        if(this.parent() != null){
+            this.parent().move_this_child_downward(this); //TODO: confirm correct "this"
+        }
+    }
+
+    public intrinsic_constraints():number{
+        return PART_A | PART_B;
+    }
+
+    public active_constraints():number{
+        var result:number = this.intrinsic_constraints();
+        if (!std_constraint_impl.the_impl().is_none(this._x_constraint)) result |= X;
+        if (!std_constraint_impl.the_impl().is_none(this._y_constraint)) result |= Y;
+        if (!std_constraint_impl.the_impl().is_none(this._w_constraint)) result |= W;
+        if (!std_constraint_impl.the_impl().is_none(this._h_constraint)) result |= H;
+        if (!std_constraint_impl.the_impl().is_none(this._visible_constraint)) result |= VISIBLE;
+        if (!std_constraint_impl.the_impl().is_none(this._enabled_constraint)) result |= ENABLED;
+        if (!std_constraint_impl.the_impl().is_none(this._part_a_constraint)) result |= PART_A;
+        if (!std_constraint_impl.the_impl().is_none(this._part_b_constraint)) result |= PART_B;
+        return result;
+    }
+
+    public is_constrained(coord_code:number):boolean{
+        switch(coord_code){
+            case X: return !std_constraint_impl.the_impl().is_none(this._x_constraint);
+            case Y: return !std_constraint_impl.the_impl().is_none(this._y_constraint);
+            case W: return !std_constraint_impl.the_impl().is_none(this._w_constraint);
+            case H: return !std_constraint_impl.the_impl().is_none(this._h_constraint);
+            case VISIBLE: return !std_constraint_impl.the_impl().is_none(this._visible_constraint);
+            case ENABLED: return !std_constraint_impl.the_impl().is_none(this._enabled_constraint);
+            case PART_A: return !std_constraint_impl.the_impl().is_none(this._part_a_constraint);
+            case PART_B: return !std_constraint_impl.the_impl().is_none(this._part_b_constraint);
+            default: return false;
+        }
+    }
+
+    public constraint_on(coord_code:number):constraint{
+        switch(coord_code){
+            case X: return this.x_constraint(); 
+            case Y: return this.y_constraint();
+            case W: return this.w_constraint();
+            case H: return this.h_constraint();
+            case VISIBLE: return this.visible_constraint();
+            case ENABLED: return this.enabled_constraint();
+            case PART_A:  return this.part_a_constraint();
+            case PART_B:  return this.part_b_constraint();
+            default: //throw an error
+        }
+    }
+
+    public x_constraint():constraint{//TODO: implement std_constraint()
+        return new std_constraint(this._x_constraint, std_encoding_const.HORIZONTAL);
+    }
+
+    public y_constraint():constraint{//TODO: implement std_constraint()
+        return new std_constraint(this._y_constraint, std_encoding_const.VERTICAL);
+    }
+
+    public w_constraint():constraint{//TODO: implement std_constraint()
+        return new std_constraint(this._w_constraint, std_encoding_const.HORIZONTAL);
+    }
+
+    public h_constraint():constraint{//TODO: implement std_constraint()
+        return new std_constraint(this._h_constraint, std_encoding_const.VERTICAL);
+    }
+
+    public visible_constraint():constraint{
+        return new std_constraint(this._visible_constraint,((this._constraint_flags & VISIBLE_IS_HORIZONTAL)!= 0)?std_encoding_consts.HORIZONTAL : std_encoding_consts.VERTICAL);
+    }
+
+    public enabled_constraint():constraint{
+        return new std_constraint(this._enabled_constraint, ((this._constraint_flags & ENABLED_IS_HORIZONTAL)!= 0)?std_encoding_consts.HORIZONTAL : std_encoding_consts.VERTICAL);
+    }
+
+    public part_a_constraint():constraint{
+        return new std_constraint(this._part_a_constraint,((this._constraint_flags & PART_A_IS_HORIZONTAL) != 0)?std_encoding_consts.HORIZONTAL : std_encoding_consts.VERTICAL);
+    }
+
+    public part_b_constraint():constraint{
+        return new std_constraint(this._part_b_constraint,((this._constraint_flags & PART_B_IS_HORIZONTAL) != 0)?std_encoding_consts.HORIZONTAL : std_encoding_consts.VERTICAL);
+    }
+
+    public set_constraint(coord_code:number, a_constraint:constraint):void;
+    public set_constraint(coord_code:number, ext_obj:value_provider,ext_part:number):void;
+    public set_constraint(coord_code?:number, a_constraint?:constraint, ext_obj?:value_provider,ext_part?:number):void{
+        switch(coord_code){
+            case X: this.set_x_constraint(a_constraint)??this.set_x_constraint(ext_obj,ext_part); break;
+            case Y: this.set_y_constraint(a_constraint)??this.set_y_constraint(ext_obj,ext_part); break;
+            case W: this.set_w_constraint(a_constraint)??this.set_w_constraint(ext_obj,ext_part); break;
+            case H: this.set_h_constraint(a_constraint)??this.set_h_constraint(ext_obj,ext_part); break;
+            case VISIBLE: this.set_visible_constraint(a_constraint)??this.set_visible_constraint(ext_obj,ext_part); break;
+            case ENABLED: this.set_enabled_constraint(a_constraint)??this.set_enabled_constraint(ext_obj,ext_part); break;
+            case PART_A:  this.set_part_a_constraint(a_constraint)??this.set_part_a_constraint(ext_obj,ext_part); break;
+            case PART_B:  this.set_part_b_constraint(a_constraint)??this.set_part_b_constraint(ext_obj,ext_part); break;
+            default:
+                //throw an error
+        }
+    }
+
+    public set_x_constraint(a_constraint:constraint):void;
+    public set_x_constraint(ext_obj:value_provider, ext_part:number):void;
+    public set_x_constraint(a_constraint?:constraint,ext_obj?:value_provider,ext_part?:number):void{
+        if((X & this.intrinsic_constraints()) != 0){
+            //throw an error
+        }
+
+        if((a_constraint.orientation() & std_encoding_consts.VERTICAL)!=0){
+            //throw an error
+        }
+
+        if(this.x_constraint().is_external()){
+            manager.drop_extern_constraint(this,X);
+        }
+
+        this._x_constraint = a_constraint.encoding();
+        if(!a_constraint.is_none()){
+            this.mark_x_ood();
+        }
+    }
+
+
 
 
 
