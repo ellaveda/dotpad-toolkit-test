@@ -887,9 +887,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         }
     }
 
-    public set_x_constraint(a_constraint:constraint):void;
-    public set_x_constraint(ext_obj:value_provider, ext_part:number):void;
-    public set_x_constraint(a_constraint?:constraint,ext_obj?:value_provider,ext_part?:number):void{
+    public set_x_constraint(a_constraint:constraint):void{
         if((X & this.intrinsic_constraints()) != 0){
             //throw an error
         }
@@ -907,6 +905,760 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
             this.mark_x_ood();
         }
     }
+
+    public set_x_constraint_ext(ext_obj:value_provider, ext_part:number):void{ //TODO: was named set_x_constraint
+        if(ext_obj==null){
+            //throw an error
+        }
+
+        this.set_x_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, X, ext_obj, ext_part);
+
+        mark_x_ood();
+    }
+
+    public set_this_x_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
+        this.set_x_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+        ext_cnstr.set_orientation(std_encoding_consts.HORIZONTAL);
+    }
+
+    public set_y_constraint(a_constraint:constraint):void{
+        if((Y & this.intrinsic_constraints()) != 0){
+            //throw an error
+        }
+
+        if((a_constraint.orientation() & std_encoding_consts.HORIZONTAL)!=0){
+            //throw an error
+        }
+
+        if(this.y_constraint().is_external()){
+            manager.drop_extern_constraint(this,Y);
+        }
+
+        this._y_constraint = a_constraint.encoding();
+        if(!a_constraint.is_none()){
+            this.mark_y_ood();
+        }
+    }
+
+    public set_y_constraint_ext(ext_obj:value_provider, ext_part:number):void{ //TODO: was named set_x_constraint
+        if(ext_obj==null){
+            //throw an error
+        }
+
+        this.set_y_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, Y, ext_obj, ext_part);
+
+        mark_y_ood();
+    }
+
+    public set_this_y_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
+        this.set_y_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+        ext_cnstr.set_orientation(std_encoding_consts.VERTICAL);
+    }
+
+    public set_w_constraint(a_constraint:constraint):void{
+        if((W & this.intrinsic_constraints()) != 0){
+            //throw an error
+        }
+
+        if((a_constraint.orientation() & std_encoding_consts.VERTICAL)!=0){
+            //throw an error
+        }
+
+        if(this.w_constraint().is_external()){
+            manager.drop_extern_constraint(this,W);
+        }
+
+        this._w_constraint = a_constraint.encoding();
+        if(!a_constraint.is_none()){
+            this.mark_w_ood();
+        }
+    }
+
+    public set_w_constraint_ext(ext_obj:value_provider, ext_part:number):void{ //TODO: was named set_x_constraint
+        if(ext_obj==null){
+            //throw an error
+        }
+
+        this.set_w_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, W, ext_obj, ext_part);
+
+        mark_w_ood();
+    }
+
+    public set_this_w_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
+        this.set_w_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+        ext_cnstr.set_orientation(std_encoding_consts.HORIZONTAL);
+    }
+
+    public set_h_constraint(a_constraint:constraint):void{
+        if((H & this.intrinsic_constraints()) != 0){
+            //throw an error
+        }
+
+        if((a_constraint.orientation() & std_encoding_consts.HORIZONTAL)!=0){
+            //throw an error
+        }
+
+        if(this.h_constraint().is_external()){
+            manager.drop_extern_constraint(this,H);
+        }
+
+        this._h_constraint = a_constraint.encoding();
+        if(!a_constraint.is_none()){
+            this.mark_h_ood();
+        }
+    }
+
+    public set_h_constraint_ext(ext_obj:value_provider, ext_part:number):void{ //TODO: was named set_x_constraint
+        if(ext_obj==null){
+            //throw an error
+        }
+
+        this.set_h_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, H, ext_obj, ext_part);
+
+        mark_h_ood();
+    }
+
+    public set_this_h_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
+        this.set_h_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+        ext_cnstr.set_orientation(std_encoding_consts.VERTICAL);
+    }
+
+    public set_visible_constraint(a_constraint:constraint):void{
+        if((VISIBLE & this.intrinsic_constraints())!=0){
+            //throw an error
+        }
+
+        if(this.visible_constraint().is_external()){
+            manager.drop_extern_constraint(this,VISIBLE);
+        }
+
+        this._visible_constraint = a_constraint.encoding();
+        if((a_constraint.orientation() & std_encoding_consts.HORIZONTAL)!=0){
+            this._constraint_flags |= VISIBLE_IS_HORIZONTAL;
+        } else {
+            this._constraint_flags &= ~VISIBLE_IS_HORIZONTAL;
+        }
+        if(!a_constraint.is_none()){
+            this.mark_visible_ood();
+        }
+    }
+
+    public set_visible_constraint_ext(ext_obj:value_provider, ext_part:number):void{
+        if(ext_obj == null){
+            //throw an error
+        }
+
+        this.set_visible_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, VISIBLE, ext_obj, ext_part);
+
+        this.mark_visible_ood();
+    }
+
+    public set_this_visible_constraint(ext_cnstr:std_ext_constraint):void{
+        this.set_visible_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+    }
+
+    public set_enabled_constraint(a_constraint:constraint):void{
+        if((ENABLED & this.intrinsic_constraints())!=0){
+            //throw an error
+        }
+
+        if(this.enabled_constraint().is_external()){
+            manager.drop_extern_constraint(this,ENABLED);
+        }
+
+        this._enabled_constraint = a_constraint.encoding();
+        if((a_constraint.orientation() & std_encoding_consts.HORIZONTAL)!=0){
+            this._constraint_flags |= ENABLED_IS_HORIZONTAL;
+        } else {
+            this._constraint_flags &= ~ENABLED_IS_HORIZONTAL;
+        }
+        if(!a_constraint.is_none()){
+            this.mark_enabled_ood();
+        }
+    }
+
+    public set_enabled_constraint_ext(ext_obj:value_provider, ext_part:number):void{
+        if(ext_obj == null){
+            //throw an error
+        }
+
+        this.set_enabled_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, ENABLED, ext_obj, ext_part);
+
+        this.mark_enabled_ood();
+    }
+
+    public set_this_enabled_constraint(ext_cnstr:std_ext_constraint):void{
+        this.set_enabled_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+    }
+
+    public set_part_a_constraint(a_constraint:constraint):void{
+        if((PART_A & this.intrinsic_constraints())!=0){
+            //throw an error
+        }
+
+        if(this.part_a_constraint().is_external()){
+            manager.drop_extern_constraint(this,PART_A);
+        }
+
+        this._part_a_constraint = a_constraint.encoding();
+        if((a_constraint.orientation() & std_encoding_consts.HORIZONTAL)!=0){
+            this._constraint_flags |= PART_A_IS_HORIZONTAL;
+        } else {
+            this._constraint_flags &= ~PART_A_IS_HORIZONTAL;
+        }
+        if(!a_constraint.is_none()){
+            this.mark_part_a_ood();
+        }
+    }
+
+    public set_part_a_constraint_ext(ext_obj:value_provider, ext_part:number):void{
+        if(ext_obj == null){
+            //throw an error
+        }
+
+        this.set_part_a_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, PART_A, ext_obj, ext_part);
+
+        this.mark_part_a_ood();
+    }
+
+    public set_this_part_a_constraint(ext_cnstr:std_ext_constraint):void{
+        this.set_part_a_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+    }
+
+    public set_part_b_constraint(a_constraint:constraint):void{
+        if((PART_B & this.intrinsic_constraints())!=0){
+            //throw an error
+        }
+
+        if(this.part_b_constraint().is_external()){
+            manager.drop_extern_constraint(this,PART_B);
+        }
+
+        this._part_b_constraint = a_constraint.encoding();
+        if((a_constraint.orientation() & std_encoding_consts.HORIZONTAL)!=0){
+            this._constraint_flags |= PART_B_IS_HORIZONTAL;
+        } else {
+            this._constraint_flags &= ~PART_B_IS_HORIZONTAL;
+        }
+        if(!a_constraint.is_none()){
+            this.mark_part_b_ood();
+        }
+    }
+
+    public set_part_b_constraint_ext(ext_obj:value_provider, ext_part:number):void{
+        if(ext_obj == null){
+            //throw an error
+        }
+
+        this.set_part_b_constraint(std_function.external());
+
+        manager.establish_extern_constraint(this, PART_B, ext_obj, ext_part);
+
+        this.mark_part_b_ood();
+    }
+
+    public set_this_part_b_constraint(ext_cnstr:std_ext_constraint):void{
+        this.set_part_b_constraint_ext(ext_cnstr, 0);
+        ext_cnstr.set_self_obj(this);
+    }
+
+    public marked_ood():number{
+        return this._constraint_flags & OOD_BITS;
+    }
+
+    public mark_ood(coord_code:number):void{
+        switch(coord_code){
+            case X: this.mark_x_ood(); break;
+            case Y: this.mark_y_ood(); break;
+            case W: this.mark_w_ood(); break;
+            case H: this.mark_h_ood(); break;
+            case VISIBLE: this.mark_visible_ood(); break;
+            case ENABLED: this.mark_enabled_ood(); break;
+            case PART_A: this.mark_part_a_ood(); break;
+            case PART_B: this.mark_part_b_ood(); break;
+            default:
+                //throw an error
+        }
+    }
+
+    public mark_all_ood():void{
+        this.mark_x_ood();
+        this.mark_y_ood();
+        this.mark_w_ood();
+        this.mark_h_ood();
+        this.mark_visible_ood();
+        this.mark_enabled_ood();
+        this.mark_part_a_ood();
+        this.mark_part_b_ood();
+    }
+
+    public mark_x_ood():void{
+        if((this._constraint_flags & X_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= X_OOD;
+
+        this.ood_inform_all(X);
+    }
+
+    public mark_y_ood():void{
+        if((this._constraint_flags & Y_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= Y_OOD;
+
+        this.ood_inform_all(Y);
+    }
+
+    public mark_w_ood():void{
+        if((this._constraint_flags & W_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= W_OOD;
+
+        this.ood_inform_all(W);
+    }
+
+    public mark_h_ood():void{
+        if((this._constraint_flags & H_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= H_OOD;
+
+        this.ood_inform_all(H);
+    }
+
+    public mark_visible_ood():void{
+        if((this._constraint_flags & VISIBLE_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= VISIBLE_OOD;
+
+        this.ood_inform_all(VISIBLE);
+    }
+
+    public mark_enabled_ood():void{
+        if((this._constraint_flags & ENABLED_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= ENABLED_OOD;
+
+        this.ood_inform_all(ENABLED);
+    }
+
+    public mark_part_a_ood():void{
+        if((this._constraint_flags & PART_A_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= PART_A_OOD;
+
+        this.ood_inform_all(PART_A);
+    }
+
+    public mark_part_b_ood():void{
+        if((this._constraint_flags & PART_B_OOD) != 0){
+            return;
+        }
+
+        this._constraint_flags |= PART_B_OOD;
+
+        this.ood_inform_all(PART_B);
+    }
+
+    protected ood_inform_all(which_part:number):void{
+        var ch:interactor;
+        var have_ext:boolean = false;
+        var notify_list:Array<consumer_part_ref>; //TODO: confirm list item type
+        var notif:consumer_part_ref;
+
+        this.inform_ood(std_encoding_consts.OBJCODE_SELF, which_part, 0);
+
+        if(this.parent() != null){
+            this.parent().inform_ood(std_encoding_consts.OBJCODE_SOME_CHILD,which_part,this.child_index());
+        }
+
+        if(this.next_sibling() != null){
+            this.next_sibling().inform_ood(std_encoding_consts.OBJCODE_PREV_SIBLING,which_part,0);
+        }
+
+        if(this.prev_sibling() != null){
+            this.prev_sibling().inform_ood(std_encoding_consts.OBJCODE_NEXT_SIBLING,which_part,0);
+        }
+
+        for(var i:number = 0; i < this.num_children(); i++){
+            ch = this.child(i);
+            if(ch != null){
+                ch.inform_ood(std_encoding_consts.OBJCODE_PARENT,which_part,0);
+            }
+        }
+
+        switch(which_part){
+            case X: have_ext = this.constraint_flag_is_set(X_HAS_EXT_NOTIFY); break;
+            case Y: have_ext = this.constraint_flag_is_set(Y_HAS_EXT_NOTIFY); break;
+            case W: have_ext = this.constraint_flag_is_set(W_HAS_EXT_NOTIFY); break;
+            case H: have_ext = this.constraint_flag_is_set(H_HAS_EXT_NOTIFY); break;
+            case VISIBLE: have_ext = this.constraint_flag_is_set(VISIBLE_HAS_EXT_NOTIFY); break;
+            case ENABLED: have_ext = this.constraint_flag_is_set(ENABLED_HAS_EXT_NOTIFY); break;
+            case PART_A: have_ext = this.constraint_flag_is_set(PART_A_HAS_EXT_NOTIFY); break;
+            case PART_B: have_ext = this.constraint_flag_is_set(PART_B_HAS_EXT_NOTIFY); break;
+        }
+
+        if(have_ext){
+            notify_list = manager.get_ood_notify(this, which_part);
+            if(notify_list != null){
+                for(var i:number = 0; i < notify_list.length; i++){
+                    notif = notify_list.at(i) as consumer_part_ref;
+                    notif.obj.value_ood(notif.part_num, this, which_part);
+                }
+            }
+        }
+    }
+
+    public mark_reparented_ood():void{
+        if((this.marked_ood() & X) != 0){
+            this.ood_inform_all(X);
+        } else {
+            this.mark_x_ood();
+        }
+        if((this.marked_ood() & Y) != 0){
+            this.ood_inform_all(Y);
+        } else {
+            this.mark_y_ood();
+        }
+        if((this.marked_ood() & W) != 0){
+            this.ood_inform_all(W);
+        } else {
+            this.mark_w_ood();
+        }
+        if((this.marked_ood() & H) != 0){
+            this.ood_inform_all(H);
+        } else {
+            this.mark_h_ood();
+        }
+    }
+
+    public inform_ood(from_type:number,from_part:number,nth_child:number):void{
+        if(from_part == X || from_part == W){
+            if(std_constraint_impl.the_impl().depends_on(this._x_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_x_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._w_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_w_ood();
+            }
+
+            if((this._constraint_flags & VISIBLE_IS_HORIZONTAL) != 0 && std_constraint_impl.the_impl().depends_on(this._visible_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_visible_ood();
+            }
+
+            if((this._constraint_flags & ENABLED_IS_HORIZONTAL) != 0 && std_constraint_impl.the_impl().depends_on(this._enabled_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_enabled_ood();
+            }
+
+            if((this._constraint_flags & PART_A_IS_HORIZONTAL) != 0 && std_constraint_impl.the_impl().depends_on(this._part_a_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_part_a_ood();
+            }
+            
+            if((this._constraint_flags & PART_B_IS_HORIZONTAL) != 0 && std_constraint_impl.the_impl().depends_on(this._part_b_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_part_b_ood();
+            }
+        } else if (from_part == Y || from_part == H){
+            if(std_constraint_impl.the_impl().depends_on(this._y_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_y_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._h_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_h_ood();
+            }
+
+            if((this._constraint_flags & VISIBLE_IS_HORIZONTAL) == 0 && std_constraint_impl.the_impl().depends_on(this._visible_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_visible_ood();
+            }
+
+            if((this._constraint_flags & ENABLED_IS_HORIZONTAL) == 0 && std_constraint_impl.the_impl().depends_on(this._enabled_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_enabled_ood();
+            }
+
+            if((this._constraint_flags & PART_A_IS_HORIZONTAL) == 0 && std_constraint_impl.the_impl().depends_on(this._part_a_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_part_a_ood();
+            }
+            
+            if((this._constraint_flags & PART_B_IS_HORIZONTAL) == 0 && std_constraint_impl.the_impl().depends_on(this._part_b_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_part_b_ood();
+            }
+        } else {
+            if(std_constraint_impl.the_impl().depends_on(this._x_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_x_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._w_constraint,this,from_type,from_part,nth_child,std_encoding_consts.HORIZONTAL)){
+                this.mark_w_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._y_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_y_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._h_constraint,this,from_type,from_part,nth_child,std_encoding_consts.VERTICAL)){
+                this.mark_h_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._visible_constraint, this, from_type, from_part,nth_child,0)){
+                this.mark_visible_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._enabled_constraint, this, from_type, from_part,nth_child,0)){
+                this.mark_enabled_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._part_a_constraint, this, from_type, from_part,nth_child,0)){
+                this.mark_part_a_ood();
+            }
+
+            if(std_constraint_impl.the_impl().depends_on(this._part_b_constraint, this, from_type, from_part,nth_child,0)){
+                this.mark_part_b_ood();
+            }
+        }
+    }
+
+    public handle_cycle(part_code:number):boolean{
+        return manager.handle_cycle(this,part_code);//TODO: may create a loop? check naming convention works
+    }
+
+    public eval(coord_code:number):void{
+        switch(coord_code){
+            case X: this.eval_x(); break;
+            case Y: this.eval_y(); break;
+            case W: this.eval_w(); break;
+            case H: this.eval_h(); break;
+            case VISIBLE: this.eval_visible(); break;
+            case ENABLED: this.eval_enabled(); break;
+            case PART_A: this.eval_part_a(); break;
+            case PART_B: this.eval_part_b(); break;
+            default:
+                //throw an error
+        }
+    }
+
+    public eval_x():void{
+        var v:number;
+
+        if((this._constraint_flags & X_IN_PROCESS) != 0){
+            this._constraint_flags &= ~X_IN_PROCESS;
+            if(!this.handle_cycle(X)){
+                this._constraint_flags &= ~X_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & X_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~X_OOD;
+
+        if(!std_constraint_impl.the_impl().is_none(this._x_constraint)){
+            this._constraint_flags |= X_IN_PROCESS;
+        }
+
+        v = std_constraint_impl.the_impl.eval(this._x_constraint, this, X,std_encoding_consts.HORIZONTAL);
+
+        this._constraint_flags &= ~X_IN_PROCESS;
+
+        this.set_raw_x(v);
+    }
+
+    public eval_y():void{
+        var v:number;
+
+        if((this._constraint_flags & Y_IN_PROCESS) != 0){
+            this._constraint_flags &= ~Y_IN_PROCESS;
+            if(!this.handle_cycle(Y)){
+                this._constraint_flags &= ~Y_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & Y_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~Y_OOD;
+
+        if(!std_constraint_impl.the_impl().is_none(this._y_constraint)){
+            this._constraint_flags |= Y_IN_PROCESS;
+        }
+
+        v = std_constraint_impl.the_impl.eval(this._y_constraint, this, Y,std_encoding_consts.VERTICAL);
+
+        this._constraint_flags &= ~Y_IN_PROCESS;
+
+        this.set_raw_y(v);
+    }
+
+    public eval_w():void{
+        var v:number;
+
+        if((this._constraint_flags & W_IN_PROCESS) != 0){
+            this._constraint_flags &= ~W_IN_PROCESS;
+            if(!this.handle_cycle(W)){
+                this._constraint_flags &= ~W_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & W_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~W_OOD;
+
+        if(!std_constraint_impl.the_impl().is_none(this._w_constraint)){
+            this._constraint_flags |= W_IN_PROCESS;
+        }
+
+        v = std_constraint_impl.the_impl.eval(this._w_constraint, this, W,std_encoding_consts.HORIZONTAL);
+
+        this._constraint_flags &= ~W_IN_PROCESS;
+
+        this.set_raw_w(v);
+    }
+
+    public eval_h():void{
+        var v:number;
+
+        if((this._constraint_flags & H_IN_PROCESS) != 0){
+            this._constraint_flags &= ~H_IN_PROCESS;
+            if(!this.handle_cycle(H)){
+                this._constraint_flags &= ~H_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & H_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~H_OOD;
+
+        if(!std_constraint_impl.the_impl().is_none(this._h_constraint)){
+            this._constraint_flags |= H_IN_PROCESS;
+        }
+
+        v = std_constraint_impl.the_impl.eval(this._h_constraint, this, H,std_encoding_consts.VERTICAL);
+
+        this._constraint_flags &= ~H_IN_PROCESS;
+
+        this.set_raw_h(v);
+    }
+
+    public eval_visible():void{
+        var hv:number;
+        var val:boolean;
+
+        if((this._constraint_flags & VISIBLE_IN_PROCESS) != 0){
+            this._constraint_flags &= ~VISIBLE_IN_PROCESS;
+            if(!this.handle_cycle(VISIBLE)){
+                this._constraint_flags &= ~VISIBLE_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & VISIBLE_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~VISIBLE_OOD;
+
+        if(!std_constraint_impl.the_impl().is_none(this._visible_constraint)){
+            this._constraint_flags |= VISIBLE_IN_PROCESS;
+        }
+
+        if((this._constraint_flags & VISIBLE_IS_HORIZONTAL) != 0){
+            hv = std_encoding_consts.HORIZONTAL;
+        } else {
+            hv = std_encoding_const.VERTICAL;
+        }
+
+        val = std_constraint_impl.the_impl().eval(this._visible_constraint, this, VISIBLE,hv) != 0;
+
+        this._constraint_flags &= ~VISIBLE_IN_PROCESS;
+
+        this.set_raw_visible(val);
+    }
+
+    public eval_enabled():void{
+        var hv:number;
+        var val:boolean;
+
+        if((this._constraint_flags & ENABLED_IN_PROCESS) != 0){
+            this._constraint_flags &= ~ENABLED_IN_PROCESS;
+            if(!this.handle_cycle(ENABLED)){
+                this._constraint_flags &= ~ENABLED_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & ENABLED_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~ENABLED_OOD;
+
+        if(!std_constraint_impl.the_impl().is_none(this._enabled_constraint)){
+            this._constraint_flags |= ENABLED_IN_PROCESS;
+        }
+
+        if((this._constraint_flags & ENABLED_IS_HORIZONTAL) != 0){
+            hv = std_encoding_consts.HORIZONTAL;
+        } else {
+            hv = std_encoding_const.VERTICAL;
+        }
+
+        val = std_constraint_impl.the_impl().eval(this._enabled_constraint, this, ENABLED,hv) != 0;
+
+        this._constraint_flags &= ~ENABLED_IN_PROCESS;
+
+        this.set_raw_enabled(val);
+    }
+
+    
+
+
+
+
+
+
+
+    
 
 
 
