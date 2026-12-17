@@ -47,7 +47,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         this._enabled_constraint = std_constraint_consts.NO_CONSTRAINT.encoding();
         this._part_a_constraint = std_constraint_consts.NO_CONSTRAINT.encoding();
         this._part_b_constraint = std_constraint_consts.NO_CONSTRAINT.encoding();
-        _flags = IS_VISIBLE | IS_ENABLED | DAMAGED; //TODO: add flags
+        this._flags = IS_VISIBLE | IS_ENABLED | DAMAGED; //TODO: add flags
         this._constraint_flags = 0;
         this._user_data = []; //was null
     }
@@ -59,20 +59,20 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         this._child_list = new Array(size_hint??base_interactor.default_child_hint);
     }
     protected setup_for_fixed_children(number: number):void{
-        _flags |= SUPPORTS_CHILDREN | FIXED_CHILDREN;
+        this._flags |= SUPPORTS_CHILDREN | FIXED_CHILDREN;
         this._child_list = new Array(number);
         //this._child_list.setSize(number); //was included in sub_arctic but unclear if necessary and throws an error
     }
 
-    public pos():Point{return new PointerEvent(x(),y());} //TODO: implement point
+    public pos():Point{return new PointerEvent(this.x(),this.y());} //TODO: implement point
 
-    public x():int{
-        eval_x(); //TODO: implement eval_x
+    public x():number{
+        this.eval_x(); //TODO: implement eval_x
         return this._x;
     }
 
-    public y():int{
-        eval_y(); //TODO: implement eval_y
+    public y():number{
+        this.eval_y(); //TODO: implement eval_y
         return this._y;
     }
 
@@ -82,17 +82,17 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public w():number{
-        eval_w(); //TODO: implement eval_w
+        this.eval_w(); //TODO: implement eval_w
         return this._w;
     }
 
     public h():number{
-        eval_h(); //TODO: implement eval_h
+        this.eval_h(); //TODO: implement eval_h
         return this._h;
     }
 
     public bound():Rectangle{
-        return new Rectangle(x(), y(), w(), h()); //TODO: implement Rectangle
+        return new Rectangle(this.x(), this.y(), this.w(), this.h()); //TODO: implement Rectangle
     }
 
     public get_part(what_code:number):number{
@@ -127,7 +127,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public set_x(v:number):void{
-        if((active_constraints()&X) != 0){ //TODO: implement functions
+        if((this.active_constraints()&X) != 0){ //TODO: implement functions
             //throw an error
         }
         if(v != this._x){
@@ -147,7 +147,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public set_y(v:number):void{
-        if((active_constraints()&Y)!=0){ //TODO: implement functions
+        if((this.active_constraints()&Y)!=0){ //TODO: implement functions
             //throw error
         }
         if (v!=this._y){
@@ -177,7 +177,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public set_w(v:number):void{
-        if((active_constraints() & W) != 0){
+        if((this.active_constraints() & W) != 0){
             //throw an error
         }
 
@@ -188,7 +188,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     protected set_intrinsic_w(wv:number):void{
-        if((W & intrinsic_constraints())==0){
+        if((W & this.intrinsic_constraints())==0){
             //throw error
         }
 
@@ -209,7 +209,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public set_h(v:number):void{
-        if((active_constraints() & H) != 0){
+        if((this.active_constraints() & H) != 0){
             //throw error
         }
         if (v != this._h){
@@ -219,7 +219,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     protected set_intrinsic_h(hv:number):void{
-        if((H & intrinsic_constraints()) == 0){
+        if((H & this.intrinsic_constraints()) == 0){
             //throw error
         }
 
@@ -230,47 +230,47 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public visible():boolean{ //TODO: implement eval and flag set
-        eval_visible();
-        return flag_is_set(IS_VISIBLE);
+        this.eval_visible();
+        return this.flag_is_set(IS_VISIBLE);
     }
 
     protected set_raw_visible(v:boolean):void{
-        if(v != flag_is_set(IS_VISIBLE)){
-            set_flag_bit(IS_VISIBLE, v);
+        if(v != this.flag_is_set(IS_VISIBLE)){
+            this.set_flag_bit(IS_VISIBLE, v);
             this.damage_self();
         }
     }
 
     public set_visible(v:boolean):void{
-        if((active_constraints() & VISIBLE) != 0){
+        if((this.active_constraints() & VISIBLE) != 0){
             //throw an error
         }
 
-        if(v != flag_is_set(IS_VISIBLE)){
+        if(v != this.flag_is_set(IS_VISIBLE)){
             this.set_raw_visible(v);
-            mark_visible_ood();
+            this.mark_visible_ood();
         }
     }
 
     public enabled():boolean{
-        eval_enabled();
-        return flag_is_set(IS_ENABLED);
+        this.eval_enabled();
+        return this.flag_is_set(IS_ENABLED);
     }
 
     protected set_raw_enabled(v:boolean):void{
-        if (v!=flag_is_set(IS_ENABLED)){
-            set_flag_bit(IS_ENABLED,v);
+        if (v!=this.flag_is_set(IS_ENABLED)){
+            this.set_flag_bit(IS_ENABLED,v);
             this.damage_self();
         }
     }
 
     public set_enabled(v:boolean){
-        if((active_constraints() & EABLED) != 0){
+        if((this.active_constraints() & ENABLED) != 0){
             //throw error
         }
         if(v != this.enabled()){
             this.set_raw_enabled(v);
-            mark_enabled_ood();
+            this.mark_enabled_ood();
         }
     }
 
@@ -442,11 +442,11 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public supports_children():boolean{
-        return flag_is_set(SUPPORTS_CHILDREN);
+        return this.flag_is_set(SUPPORTS_CHILDREN);
     }
 
     public fixed_children():boolean{
-        return flag_is_set(FIXED_CHILDREN);
+        return this.flag_is_set(FIXED_CHILDREN);
     }
 
     public num_children():number{
@@ -616,7 +616,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
             //throw an error
         }
 
-        if(flag_is_set(FIXED_CHILDREN)){
+        if(this.flag_is_set(FIXED_CHILDREN)){
             //throw an error
         }
 
@@ -657,7 +657,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         if(!this.supports_children()){
             //throw an error
         }
-        if(flag_is_set(FIXED_CHILDREN)){
+        if(this.flag_is_set(FIXED_CHILDREN)){
             //throw an error
         }
 
@@ -697,7 +697,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         if(!this.supports_children()){ //TODO: make this combo of errors it's own function
             //throw an error
         }
-        if(flag_is_set(FIXED_CHILDREN)){
+        if(this.flag_is_set(FIXED_CHILDREN)){
             //throw an error
         }
 
@@ -917,7 +917,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
 
         manager.establish_extern_constraint(this, X, ext_obj, ext_part);
 
-        mark_x_ood();
+        this.mark_x_ood();
     }
 
     public set_this_x_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
@@ -954,7 +954,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
 
         manager.establish_extern_constraint(this, Y, ext_obj, ext_part);
 
-        mark_y_ood();
+        this.mark_y_ood();
     }
 
     public set_this_y_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
@@ -991,7 +991,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
 
         manager.establish_extern_constraint(this, W, ext_obj, ext_part);
 
-        mark_w_ood();
+        this.mark_w_ood();
     }
 
     public set_this_w_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
@@ -1028,7 +1028,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
 
         manager.establish_extern_constraint(this, H, ext_obj, ext_part);
 
-        mark_h_ood();
+        this.mark_h_ood();
     }
 
     public set_this_h_constraint(ext_cnstr:std_ext_constraint):void{ //TODO: was set_x_constraint
