@@ -1,3 +1,5 @@
+import { NumberLiteralType } from "typescript/unstable/sync";
+
 //TODO-whole class - lots of imports
 class base_interactor{ //TODO: add extends mininteractor and implements movedragfilter if those become important
     protected _x:number;
@@ -1650,27 +1652,428 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         this.set_raw_enabled(val);
     }
 
+    public eval_part_a():void{
+        var hv:number;
+        var val:number;
+
+        if((this._constraint_flags & PART_A_IN_PROCESS) != 0){
+            this._constraint_flags &= ~PART_A_IN_PROCESS;
+            if(!this.handle_cycle(PART_A)){
+                this._constraint_flags &= ~PART_A_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & PART_A_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~this.mark_part_a_ood;
+
+        if(!std_constraint_impl.the_impl().is_none(this._part_a_constraint)){
+            this._constraint_flags |= PART_A_IN_PROCESS;
+        }
+
+        if((this._constraint_flags & PART_A_IS_HORIZONTAL) != 0){
+            hv = std_encoding_consts.HORIZONTAL;
+        } else {
+            hv = std_encoding_consts.VERTICAL;
+        }
+
+        val = std_constraint_impl.the_impl().eval(this._part_a_constraint, this, PART_A, hv);
+
+        this._constraint_flags &= ~PART_A_IN_PROCESS;
+
+        this.set_raw_part_a(val);
+    }
+
+    public eval_part_b():void{
+        var hv:number;
+        var val:number;
+
+        if((this._constraint_flags & PART_B_IN_PROCESS) != 0){
+            this._constraint_flags &= ~PART_B_IN_PROCESS;
+            if(!this.handle_cycle(PART_B)){
+                this._constraint_flags &= ~PART_B_OOD;
+                return;
+            }
+        }
+
+        if((this._constraint_flags & PART_B_OOD) == 0){
+            return;
+        }
+
+        this._constraint_flags &= ~this.mark_part_b_ood;
+
+        if(!std_constraint_impl.the_impl().is_none(this._part_b_constraint)){
+            this._constraint_flags |= PART_B_IN_PROCESS;
+        }
+
+        if((this._constraint_flags & PART_B_IS_HORIZONTAL) != 0){
+            hv = std_encoding_consts.HORIZONTAL;
+        } else {
+            hv = std_encoding_consts.VERTICAL;
+        }
+
+        val = std_constraint_impl.the_impl().eval(this._part_b_constraint, this, PART_B, hv);
+
+        this._constraint_flags &= ~PART_B_IN_PROCESS;
+
+        this.set_raw_part_b(val);
+    }
+
+    public get_external_constraint(for_part:number):provider_part_ref{
+        return LockManager.find_extern_constraint(this, for_part);
+    }
+
+    public get_value(part_number:number):Object{
+        switch(part_number){
+            case X: return new Integer(this.x()); //TODO: why are we returning an object with a value instead of a number
+            case Y: return new Integer(this.y());
+            case W: return new Integer(this.w());
+            case H: return new Integer(this.h());
+            case VISIBLE: return new Integer(this.visible());
+            case ENABLED: return new Integer(this.enabled());
+            case PART_A: return new Integer(this.part_a());
+            case PART_B: return new Integer(this.part_b());
+            default:
+                //throw an error
+        }
+    }
+
+    public attach_dependent(on_part_num:number,dep_obj:value_consumer, dep_part:number):void{
+        switch(on_part_num){
+            case X: this.set_constraint_flag_bit(X_HAS_EXT_NOTIFY); break;
+            case Y: this.set_constraint_flag_bit(Y_HAS_EXT_NOTIFY); break;
+            case W: this.set_constraint_flag_bit(W_HAS_EXT_NOTIFY); break;
+            case H: this.set_constraint_flag_bit(H_HAS_EXT_NOTIFY); break;
+            case VISIBLE: this.set_constraint_flag_bit(VISIBLE_HAS_EXT_NOTIFY); break;
+            case ENABLED: this.set_constraint_flag_bit(ENABLED_HAS_EXT_NOTIFY); break;
+            case PART_A: this.set_constraint_flag_bit(PART_A_HAS_EXT_NOTIFY); break;
+            case PART_B: this.set_constraint_flag_bit(PART_B_HAS_EXT_NOTIFY); break;
+            default:
+                //throw an error
+        }
+
+        manager.add_to_ood_notify(this, on_part_num, dep_obj, dep_part);
+    }
+
+    public detach_dependent(on_part_num:number, dep_obj:value_consumer, dep_part:number):void{
+        var empty:boolean;
+        if(on_part_num < X || on_part_num > PART_B){
+            //throw an error
+        }
+
+        empty = manager.remove_ood_notify(this, on_part_num, dep_obj, dep_part);
+
+        if(empty){
+            switch(on_part_num){
+                case X: this.clear_constraint_flag_bit(X_HAS_EXT_NOTIFY); break;
+                case Y: this.clear_constraint_flag_bit(Y_HAS_EXT_NOTIFY); break;
+                case W: this.clear_constraint_flag_bit(W_HAS_EXT_NOTIFY); break;
+                case H: this.clear_constraint_flag_bit(H_HAS_EXT_NOTIFY); break;
+                case VISIBLE: this.clear_constraint_flag_bit(VISIBLE_HAS_EXT_NOTIFY); break;
+                case ENABLED: this.clear_constraint_flag_bit(ENABLED_HAS_EXT_NOTIFY); break;
+                case PART_A: this.clear_constraint_flag_bit(PART_A_HAS_EXT_NOTIFY); break;
+                case PART_B: this.clear_constraint_flag_bit(PART_B_HAS_EXT_NOTIFY); break;
+            }
+        }
+    }
+
+    public value_ood(for_part_here:number, prov_obj:value_provider,prov_part:number):void{
+        switch(for_part_here){
+            case X: this.mark_x_ood(); break;
+            case Y: this.mark_y_ood(); break;
+            case W: this.mark_w_ood(); break;
+            case H: this.mark_h_ood(); break;
+            case VISIBLE: this.mark_visible_ood(); break;
+            case ENABLED: this.mark_enabled_ood(); break;
+            case PART_A:  this.mark_part_a_ood(); break;
+            case PART_B:  this.mark_part_b_ood(); break;
+            default:
+                //throw an error
+        }
+    }
     
+    public custom_fun1(val1:number,const_val:number):number{ //TODO: what is the utility of this section?
+        return val1+const_val;
+    }
 
+    public custom_fun2(val1:number, val2:number, const_val:number):number{
+        return val1 + val2 + const_val;
+    }
 
+    public configure():void{
+        var chld:interactor;
 
+        if(!this.visible()){
+            return;
+        }
 
+        this.eval_x();
+        this.eval_y();
+        this.eval_w();
+        this.eval_h();
 
+        this.enabled();
+        this.part_a();
+        this.part_b();
 
+        for(var i:number = 0; i < num_children();i++){
+            chld = this.child(i);
+            if(chld != null){
+                chld.configure();
+            }
+        }
+    }
 
-    
+    public inside_bounds(pt_x:number, pt_y:number):boolean{
+        return (new Rectangle(0,0,w(),h())).constains(pt_x,pt_y);
+    }
 
+    public picked_by(pt_x:number, pt_y:number):boolean{ //TODO: what is the point of this
+        return this.inside_bounds(pt_x,pt_y);
+    }
 
+    public pick(pt_x:number,pt_y:number, pick_list:pick_collector):void{
+        if(this.enabled() && this.visible() && this.picked_by(pt_x,pt_y)){
+            this.pick_within_children(pt_x, pt_y, pick_list);
+            pick_list.report_pick(this);
+        }
+    }
 
+    protected pick_within_children(pt_x:number, pt_y:number, pick_list:pick_collector):void{
+        var child_point:Point;
+        var ch:interactor;
 
+        for(var i:number = this.num_children()-1; i >= 0; i--){
+            ch = child(i);
+            if(ch != null){
+                child_point = ch.into_local(new Point(pt_x,pt_y));
+                ch.pick(child_point.x, child_point.y,pick_list);
+            }
+        }
+    }
 
+    public callback_obj():callback_object{
+        return null;
+    }
 
-    public damage_self():void;
-    public damage_self(originator?: interactor, user_info?: Object, top_left?: Point, sz?: Dimension):void{
+    public set_callback_obj(callbk:callback_object):void{
+        //throw an error
+    }
+
+    public first_callback_num():number{
+        return 0;
+    }
+
+    public last_callback_num():number{
+        return -1;
+    }
+
+    public do_callback(evt:event):void{
+        this.do_callback(evt, this.first_callback_num(),null);
+    }
+
+    public do_this_callback(evt:event, callback_num:number, callback_info:Object):void{ //TODO: was called do_callback
+        if(this.callback_obj() != null){
+            this.callback_obj().callback(this, evt, callback_num, callback_info);
+        }
+    }
+
+    public num_actions():number{
+        return this.last_callback_num() + 1;
+    }
+
+    public do_this_action(action_num:number, evt:event, parm:Object):void{ //TODO: was called do_action
+        if(action_num >= this.first_callback_num() && action_num <= this.last_callback_num()){
+            this.do_this_callback(evt, action_num,parm);
+        } else {
+            //throw an error
+        }
+    }
+
+    public do_action(evt:event):void{
+        this.do_this_action(0,evt,null);
+    }
+
+    public traverse_and_collect(traversal_kind:number, traversal_order:number, inclusion_test:interactor_pred, continue_test:interactor_pred, xform_parent_to_child:traversal_xform, parameters:Object, collection_result:pick_collector):void{
+        var i:number;
+        var ch:interactor;
+
+        switch(traversal_order){
+            default:
+                //throw an error
+            case TRAV_DRAW:
+            case TRAV_PRE:
+                this.traverse_and_collect_parent(traversal_kind, inclusion_test, parameters, collection_result);
+                this.traverse_and_collect_children(traversal_kind, traversal_order, true, inclusion_test, continue_test, xform_parent_to_child, parameters, collection_result);
+                break;
+            case TRAV_PICK:
+                this.traverse_and_collect_children(traversal_kind, traversal_order, false, inclusion_test, continue_test, xform_parent_to_child, parameters, collection_result);
+                this.traverse_and_collect_parent(traversal_kind, inclusion_test, parameters, collection_result);
+                break;
+            case TRAV_POST:
+                this.traverse_and_collect_children(traversal_kind, traversal_order, true, inclusion_test, continue_test, xform_parent_to_child, parameters, collection_result);
+                this.traverse_and_collect_parent(traversal_kind, inclusion_test, parameters, collection_result);
+                break;
+        }
+    }
+
+    protected traverse_and_collect_parent(traversal_kind:number, inclusion_test:interactor_pred, parameters:Object, collection_result:pick_collector):void{
+        if(inclusion_test == null || inclusion_test.test(this,parameters)){
+            if(collection_result != null){
+                collection_result.report_pick(this, parameters);
+            }
+        }
+    }
+
+    public traverse_and_collect_children(traversal_kind:number, traversal_order:number,l_to_r:boolean, inclusion_test:interactor_pred,continue_test:interactor_pred,xform_parent_to_child:traversal_xform, parameters:Object,collection_result:pick_collector):void{
+        var i:number;
+        var ch:interactor;
+        var ch_parms:Object;
+
+        if(continue_test != null && !continue_test.test(this, parameters)){
+            return;
+        }
+
+        for(var i:number = (l_to_r) ? 0 : this.num_children()-1; (l_to_r) ? (i < this.num_children()) : (i >= 0); i += ((l_to_r) ? 1 : -1)){
+            ch = this.child(i);
+            if(ch != null){
+                if(xform_parent_to_child != null){
+                    ch_parms = xform_parent_to_child.xform(parameters, ch, i);
+                } else {
+                    ch_parms = parameters;
+                }
+
+                ch.traverse_and_collect(traversal_kind, traversal_order, inclusion_test, continue_test, xform_parent_to_child, ch_parms, collection_result);
+            }
+        }
+    }
+
+    public readonly flag_is_set(mask_value:number):boolean{ //TODO: why are these final? (also asked in java)
+        return (this._flags & mask_value) == mask_value;
+    }
+
+    protected readonly set_flag_bit(mask_value:number):void;
+    protected readonly set_flag_bit(mask_value:number, v?:boolean):void{
+        if(v == true || undefined){ //TODO: confirm logic
+            this._flags |= (mask_value & 0xffffffff);
+        } else {
+            this._flags &= ~mask_value;
+        }
+    }
+
+    protected readonly clear_flag_bit(mask_value:number):void{
+        this._flags &= ~mask_value;
+    }
+
+    public readonly constraint_flag_is_set(mask_value:number):boolean{
+        return (this._constraint_flags & mask_value) == mask_value;
+    }
+
+    protected readonly set_constraint_flag_bit(mask_value:number):void;
+    protected readonly set_constraint_flag_bit(mask_value:number, v?:boolean):void{
+        if(v == true || undefined){
+            this._constraint_flags |= (mask_value & 0xffffffff);
+        } else {
+            this._constraint_flags &= ~mask_value;
+        }
+    }
+
+    protected readonly clear_constraint_flag_bit(mask_value:number):void{
+        this._constraint_flags &= ~mask_value;
+    }
+
+    protected enter_local_coordinates(parent_draw:drawable):drawable{
+        if(this.parent() != null){
+            this._clip_bounds = parent_draw.get_clip_bounds();
+
+            parent_draw.translate(this.x(),this.y());
+
+            parent_draw.clip_rect(0,0,this.w(),this.h());
+        }
+        return parent_draw;
+    }
+
+    protected exit_local_coords(parent_draw:drawable, local_draw:drawable):void{
+        if(this.parent()!=null){
+            local_draw.translate(-(this.x()),-(this.y()));
+
+            local_draw.set_clip(this._clip_bounds.x, this._clip_bounds.y, this._clip_bounds.width, this._clip_bounds.height);
+        }
+    }
+
+    public static trivial_reject_bound(d:drawable, bounding_box:Rectangle):boolean{ //TODO: was trivial_reject
+        var clip:Rectangle = d.getClipBounds(); 
+        return (clip != null) && !clip.intersects(bounding_box);
+    }
+
+    public trivial_reject(d:drawable):boolean{
+        return this.trivial_reject_bound(d,this.bound());
+    }
+
+    public draw_self(parent_d):void{
+        var local_d:drawable;
+
+        if(this.visible() && !this.trivial_reject(parent_d)){
+            local_d = this.enter_local_coordinates(parent_d);
+
+            if(local_d.start_interactor_draw(this)){
+                this.draw_self_local(local_d);
+            }
+
+            local_d.end_interactor_draw(this);
+
+            this.exit_local_coords(parent_d,local_d);
+        }
+        this.damage_fixed();
+    }
+
+    protected draw_self_local(d:drawable):void{
+        this.draw_children(d);
+    }
+
+    protected draw_children(d:drawable):void{
+        var chld:interactor;
+
+        for(var i:number = 0; i < this.num_children(); i++){
+            chld = this.child(i);
+            if(chld != null){
+                chld.draw_self(d);
+            }
+        }
+    }
+
+    protected damage_fixed():void{
+        this.clear_flag_bit(DAMAGED);
+    }
+
+    public damage_self_pt_sz(top_left:Point,sz:Dimension):void{ //TODO: was named damage_self
+        this.damage_self_full(this,null,top_left,sz);
+    }
+
+    public damage_self_coords(left:number, top:number, wid:number, hi:number):void{ //TODO: was damage_self -- also shoudl lef tand top be x and y?
+        this.damage_self_full(this, null, new Point(left,top), new Dimension(wid,hi)); //TODO: fix new Dimension syntax
+    }
+
+    public damage_self():void{ //TODO: was most called damage_self
+        this.damage_self_full(this, null, new Point(0,0), new Dimension (this._w, this._h));
+    }
+
+    public damage_from_child(originator: interactor, user_info: Object, top_left: Point, sz: Dimension):void{
+        this.damage_self_full(originator, user_info, top_left, sz);
+    }
+
+    public damage_self_info(user_info:Object):void{ //TODO: combine sub-versions of damage self into one that calls the full version
+        this.damage_self_full(this, user_info, new Point(0,0), new Dimension(this._w,this._h));
+    }
+
+    public damage_self_full(originator: interactor, user_info: Object, top_left: Point, sz: Dimension):void{
         var parent_tl: Point;
         var p: interactor;
 
-        set_flag_bit(DAMAGED);
+        this.set_flag_bit(DAMAGED);
 
         p = this.parent();
         if(p != null){
@@ -1680,7 +2083,277 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         }
     }
 
-    damage_from_child(originator: interactor, user_info: Object, top_left: Point, sz: Dimension):void{
-        this.damage_self(originator, user_info, top_left, sz);
+    public num_feature_points():number{
+        return 5;
     }
+
+    public feature_point(indx:number):Point{
+        switch(indx){
+            default:
+            case FEATURE_TOP_LEFT:
+                return new Point(0,0);
+            case FEATURE_TOP_RIGHT:
+                return new Point(this.w()-1,0);
+            case FEATURE_BOTTOM_LEFT:
+                return new Point(0,this.h()-1);
+            case FEATURE_BOTTOM_RIGHT:
+                return new Point(this.w()-1,this.h()-1);
+            case FEATURE_CENTER:
+                return new Point(this.w()/2, this.h()/2);    
+        }
+    }
+
+    public feature_point_enabled(indx:number):boolean{
+        return (indx >= 0) && (indx < FIRST_FREE_FEATURE);
+    }
+
+    public drag_feature_point():number{
+        return FEATURE_TOP_LEFT; 
+    }
+
+    public focus_set_enter(cause_evt:event, of_agent:focus_dispatch_agent, user_info:Object):void{
+        //TODO: why ignored by default?
+    }
+
+    public focus_set_exit(cause_evt:event, of_agent:focus_dispatch_agent, user_info:Object):void{
+        //TODO: why ignored by default?
+    }
+
+    public filter_pt(original_pt:Point, obj:interactor, feature_pt:Point):Point{
+        return original_pt;
+    }
+
+    public user_data():Enumeration{
+        var result:Enumeration;
+
+        if(this._user_data == null){
+            result = (new Array(0)).elements(); //TODO: implement elements to return Enumerations
+        } else {
+            result = this._user_data.elements();
+            result.nextElement(); // skips the user_info slot
+        }
+
+        return result;
+    }
+
+    public add_user_datum(datum:Object):void{
+        if(this._user_data == null){
+            this._user_data = new Array(2); //TODO: check capacity increment
+            this._user_data.addElement(null); //TODO: confirm Typescript syntax
+        }
+        this._user_data.addElement(datum); //TODO: confirm Typescript syntax
+    }
+
+    public remove_user_datum(datum:Object):boolean{
+        var result:boolean = false;
+
+        if(this._user_data == null){
+            //throw an error
+        } else if(this._user_data.size() < 2){
+            //throw an error
+        } else {
+            var index:number = this._user_data.indexOf(datum,1);
+            if(index > 0){
+                this._user_data.removeElementAt(index);
+                result = true;
+            } else {
+                //throw an error
+            }
+        }
+        return result;
+    }
+
+    public user_info():Object{
+        var result:Object = null;
+        if(this._user_data != null){
+            result = this._user_data.at(0);
+        }
+        return result;
+    }
+
+    public set_user_info(user_inf:Object):void{
+        if(this._user_data == null) {
+            this._user_data = new Array(1); //TODO: check capacity increment
+            this._user_data.addElement(user_inf);
+        } else {
+            this._user_data.setElementAt(user_inf,0);
+        }
+    }
+
+    //_____these are all style functions -- unclear if they are still needed______
+    public static register_resource_names():void{
+
+    }
+
+    public set_style_lock(lock_v:boolean):void{
+        this.set_flag_bit(STYLE_LOCKED, lock_v);
+    }
+
+    public style_change_local():void{
+        if(!this.flag_is_set(STYLE_LOCKED)){
+            this.restyle(style_manager.current_style());
+        }
+    }
+
+    public style_change():void{
+        var i:number;
+
+        this.style_change_local();
+
+        for(var i:number = 0; i < this.num_children(); i++){
+            this.child(i).style_change();
+        }
+    }
+
+    public restyle(new_style:style):void{
+        if(!this.flag_is_set(STYLE_LOCKED)){
+            restyle_look_resources(new_style);
+            new_look_configure();
+        }
+    }
+
+    protected restyle_look_resources(new_style:style):void{
+
+    }
+
+    protected new_look_configure():void{
+
+    }
+
+    public flag_string():string{
+        var result:StringBuffer = new StringBuffer();
+
+        if (this.constraint_flag_is_set(IS_VISIBLE)){
+            result.append("IS_VISIBLE ");
+        }
+        if (this.constraint_flag_is_set(IS_ENABLED)){
+            result.append("IS_ENABLED ");
+        } 
+        if (this.constraint_flag_is_set(SUPPORTS_CHILDREN)){
+            result.append("SUPPORTS_CHILDREN ");
+        }
+        if (this.flag_is_set(FIXED_CHILDREN)){
+            result.append("FIXED_CHILDREN ");
+        }
+        if (this.flag_is_set(DAMAGED)){
+            result.append("DAMAGED ");
+        }
+        if (this.flag_is_set(STYLE_LOCKED)){
+            result.append("STYLE_LOCKED ");
+        } 
+
+        return result.toString();
+    }
+
+    public constraint_flag_string():string{
+        var result:StringBuffer = new StringBuffer();
+
+        if (this.constraint_flag_is_set(X_OOD)){
+            result.append("X_OOD ");
+        }
+        if (this.constraint_flag_is_set(Y_OOD)){
+            result.append("Y_OOD ");
+        }
+        if (this.constraint_flag_is_set(W_OOD)){
+            result.append("W_OOD ");
+        }
+        if (this.constraint_flag_is_set(H_OOD)){
+            result.append("H_OOD ");
+        }
+        if (this.constraint_flag_is_set(VISIBLE_OOD)){
+            result.append("VISIBLE_OOD ");
+        }
+        if (this.constraint_flag_is_set(ENABLED_OOD)){
+            result.append("ENABLED_OOD ");
+        }
+        if (this.constraint_flag_is_set(PART_A_OOD)){
+            result.append("PART_A_OOD ");
+        }
+        if (this.constraint_flag_is_set(PART_B_OOD)){
+            result.append("PART_B_OOD ");
+        }
+        if (this.constraint_flag_is_set(X_IN_PROCESS)){
+            result.append("X_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(Y_IN_PROCESS)){
+            result.append("Y_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(W_IN_PROCESS)){
+            result.append("W_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(H_IN_PROCESS)){
+            result.append("H_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(VISIBLE_IN_PROCESS)){
+            result.append("VISIBLE_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(ENABLED_IN_PROCESS)){
+            result.append("ENABLED_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(PART_A_IN_PROCESS)){
+            result.append("PART_A_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(PART_B_IN_PROCESS)){
+            result.append("PART_B_IN_PROCESS ");
+        }
+        if (this.constraint_flag_is_set(X_HAS_EXT_NOTIFY)){
+            result.append("X_HAS_EXT_NOTIFY ");
+        } 
+        if (this.constraint_flag_is_set(Y_HAS_EXT_NOTIFY)){
+            result.append("Y_HAS_EXT_NOTIFY ");
+        }
+        if (this.constraint_flag_is_set(W_HAS_EXT_NOTIFY)){
+            result.append("W_HAS_EXT_NOTIFY ");
+        }
+        if (this.constraint_flag_is_set(H_HAS_EXT_NOTIFY)){
+            result.append("H_HAS_EXT_NOTIFY ");
+        }
+        if (this.constraint_flag_is_set(VISIBLE_HAS_EXT_NOTIFY)){
+            result.append("VISIBLE_HAS_EXT_NOTIFY ");
+        } 
+        if (this.constraint_flag_is_set(ENABLED_HAS_EXT_NOTIFY)){
+            result.append("ENABLED_HAS_EXT_NOTIFY ");
+        }
+        if (this.constraint_flag_is_set(PART_A_HAS_EXT_NOTIFY)){
+            result.append("PART_A_HAS_EXT_NOTIFY ");
+        }
+        if (this.constraint_flag_is_set(PART_B_HAS_EXT_NOTIFY)){
+            result.append("PART_B_HAS_EXT_NOTIFY ");
+        }
+        if (this.flag_is_set(VISIBLE_IS_HORIZONTAL)){
+            result.append("VISIBLE_IS_HORIZONTAL ");
+        }
+        if (this.flag_is_set(ENABLED_IS_HORIZONTAL)){
+            result.append("ENABLED_IS_HORIZONTAL ");
+        }
+        if (this.flag_is_set(PART_A_IS_HORIZONTAL)){
+            result.append("PART_A_IS_HORIZONTAL ");
+        }
+        if (this.flag_is_set(PART_B_IS_HORIZONTAL)){
+            result.append("PART_B_IS_HORIZONTAL ");
+        }
+
+        return result.toString();
+    }
+
+    public toString():string{
+        var result:StringBuffer = new StringBuffer();
+
+        result.append(getClass().getName());
+        result.append(":[x="); result.append(x());
+        result.append(", y="); result.append(y());
+        result.append(", w="); result.append(w());
+        result.append(", h="); result.append(h());
+        result.append(", flags={"); 
+        result.append(this.flag_string());
+        result.append(this.constraint_flag_string());
+        result.append("}]");
+
+        return result.toString();
+    }
+
+    public tag_str():string{
+        return getClass().getName() + ":" + hashCode(); 
+    }
+
 }
