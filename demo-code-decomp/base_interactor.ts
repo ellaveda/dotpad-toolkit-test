@@ -1,5 +1,4 @@
-import { NumberLiteralType } from "typescript/unstable/sync";
-
+import {std_encoding_consts} from "./constraints/std_encoding_consts.ts"
 //TODO-whole class - lots of imports
 class base_interactor{ //TODO: add extends mininteractor and implements movedragfilter if those become important
     protected _x:number;
@@ -35,6 +34,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     constructor(x_v?:number,y_v?:number,w_v?:number,h_v?:number){
         this._parent = null;
         this._child_list = []; //was null in java
+        this._child_index = -1; 
         this._x = x_v ?? 0;
         this._y = y_v ?? 0;
         this._w = w_v ?? 1; //"choose a small size we are unlikely to get otherwise"
@@ -841,19 +841,19 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
     }
 
     public x_constraint():constraint{//TODO: implement std_constraint()
-        return new std_constraint(this._x_constraint, std_encoding_const.HORIZONTAL);
+        return new std_constraint(this._x_constraint, std_encoding_consts.HORIZONTAL);
     }
 
     public y_constraint():constraint{//TODO: implement std_constraint()
-        return new std_constraint(this._y_constraint, std_encoding_const.VERTICAL);
+        return new std_constraint(this._y_constraint, std_encoding_consts.VERTICAL);
     }
 
     public w_constraint():constraint{//TODO: implement std_constraint()
-        return new std_constraint(this._w_constraint, std_encoding_const.HORIZONTAL);
+        return new std_constraint(this._w_constraint, std_encoding_consts.HORIZONTAL);
     }
 
     public h_constraint():constraint{//TODO: implement std_constraint()
-        return new std_constraint(this._h_constraint, std_encoding_const.VERTICAL);
+        return new std_constraint(this._h_constraint, std_encoding_consts.VERTICAL);
     }
 
     public visible_constraint():constraint{
@@ -1607,7 +1607,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         if((this._constraint_flags & VISIBLE_IS_HORIZONTAL) != 0){
             hv = std_encoding_consts.HORIZONTAL;
         } else {
-            hv = std_encoding_const.VERTICAL;
+            hv = std_encoding_consts.VERTICAL;
         }
 
         val = std_constraint_impl.the_impl().eval(this._visible_constraint, this, VISIBLE,hv) != 0;
@@ -1642,7 +1642,7 @@ class base_interactor{ //TODO: add extends mininteractor and implements movedrag
         if((this._constraint_flags & ENABLED_IS_HORIZONTAL) != 0){
             hv = std_encoding_consts.HORIZONTAL;
         } else {
-            hv = std_encoding_const.VERTICAL;
+            hv = std_encoding_consts.VERTICAL;
         }
 
         val = std_constraint_impl.the_impl().eval(this._enabled_constraint, this, ENABLED,hv) != 0;
